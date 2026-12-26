@@ -1,9 +1,9 @@
 'use client'
 import { api } from './client'
-import { useChange, useRead } from './hooks'
+import { useChange, useRead, type ReadOptions } from './hooks'
 import type { InviteInput, Ok, UserAccount, UserChange } from './types'
 
-export const useUsers = () => useRead<{ users: UserAccount[] }>('users', '/users')
+export const useUsers = (options?: ReadOptions) => useRead<{ users: UserAccount[] }>('users', '/users', {}, options)
 /** The link is shown once. Nobody gets an email. */
 export const useInviteUser = () =>
   useChange((input: InviteInput) => api.post<{ user_id: string; invite_link: string }>('/users/invite', input), ['users', 'staff'])

@@ -34,7 +34,7 @@ const done = useToast()
 const [title, setTitle] = useState('')
 const [discount, setDiscount] = useState('')
 const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-const errors = { ...fieldErrors(add.error), ...problems }
+const errors = fieldErrors(add.error, problems)
 
 const save = () => {
   const percent = readNumber(discount, { label: 'the discount', min: 1, max: 100 })

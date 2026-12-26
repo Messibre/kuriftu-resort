@@ -106,7 +106,8 @@ export function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Something went wrong. Try again.'
 }
 
-/** The messages for single fields of a form, or an empty object. */
-export function fieldErrors(error: unknown): Record<string, string> {
-  return error instanceof ApiError ? error.fields : {}
+/** The messages for single fields of a form: what the page found itself first, then what the server said. */
+export function fieldErrors(error: unknown, found: Record<string, string | undefined> = {}): Record<string, string | undefined> {
+  const own = Object.fromEntries(Object.entries(found).filter(([, text]) => text))
+  return { ...(error instanceof ApiError ? error.fields : {}), ...own }
 }
