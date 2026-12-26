@@ -1,0 +1,10 @@
+import type { Metadata } from 'next'
+import { safeNext } from '@/lib/server/security'
+import { LoginForm } from './login-form'
+
+export const metadata: Metadata = { title: 'Log in' }
+
+export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
+  const { next } = await searchParams
+  return <LoginForm next={safeNext(typeof next === 'string' ? next : null)} />
+}
