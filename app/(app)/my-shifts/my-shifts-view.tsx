@@ -12,6 +12,7 @@ import { useMyShifts } from '@/lib/api/schedule'
 import type { DateRange, MyShift, Notification, Role } from '@/lib/api/types'
 import { formatDay, formatEthiopian, readableDays } from '@/lib/dates'
 import { departmentName } from '@/lib/format'
+import { useHydrated } from '@/lib/api/hooks'
 import { endDay, endsNextDay } from '@/lib/shifts'
 import { byWeek, daysAway, newsMark, resortMinute, shiftNews, sortShifts } from './when'
 
@@ -19,7 +20,8 @@ export function MyShiftsView({ range, serverTime, role }: { range: DateRange; se
   const query = useMyShifts(range)
   const now = resortMinute(useServerTime(serverTime))
   const today = now.slice(0, 10)
-  const news = shiftNews(useNotifications().data?.notifications ?? [])
+  const notifications = useNotifications().data?.notifications
+  const news = shiftNews((useHydrated() && notifications) || [])
 
   return (
     <>

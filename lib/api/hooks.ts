@@ -1,5 +1,6 @@
 'use client'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
 import { api } from './client'
 
 /**
@@ -23,6 +24,13 @@ export function useRead<T>(area: Area, path: string, query: Query = {}, options:
     ...options,
   })
 }
+
+const never = () => () => {}
+/**
+ * False on the server and in the first picture of the browser. The menu asks for the notifications before the page is ready,
+ * so a page that shows them too must first draw the same picture as the server.
+ */
+export const useHydrated = () => useSyncExternalStore(never, () => true, () => false)
 
 /**
  * A change on the server. onSuccess runs only after the server said it was saved.

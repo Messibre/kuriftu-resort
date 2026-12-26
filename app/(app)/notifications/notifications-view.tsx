@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/ui/page'
 import { EmptyState, QueryView } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/api/client'
+import { useHydrated } from '@/lib/api/hooks'
 import { useClearRead, useDeleteNotification, useMarkAllRead, useMarkRead, useNotifications } from '@/lib/api/notifications'
 import type { Notification, Role } from '@/lib/api/types'
 import { cx } from '@/lib/cx'
@@ -35,12 +36,13 @@ export function NotificationsView({ role }: { role: Role }) {
 function Messages({ role }: { role: Role }) {
   const [limit, setLimit] = useState(FIRST)
   const query = useNotifications(limit)
+  const hydrated = useHydrated()
   const readAll = useMarkAllRead()
   const clear = useClearRead()
   const [clearing, setClearing] = useState(false)
   const done = useToast()
   return (
-    <QueryView query={query}>
+    <QueryView query={hydrated ? query : { ...query, data: undefined, isError: false }}>
       {({ unread, notifications }) =>
         notifications.length === 0 ? (
           <EmptyState title="No notifications">New ones show here and next to Notifications in the menu.</EmptyState>
