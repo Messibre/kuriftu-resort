@@ -28,9 +28,12 @@ export function auditValue(value: unknown): string {
   if (typeof value === 'boolean') return value ? 'yes' : 'no'
   if (isDay(value)) return formatDay(value)
   if (Array.isArray(value)) return value.map(auditValue).join(', ') || 'nothing'
-  if (typeof value === 'object') return JSON.stringify(value)
+  if (typeof value === 'object') return 'details'
   return String(value)
 }
+
+/** Who did it. Automatic jobs have no person. */
+export const actorName = (actor: string) => (['system', 'service_role', 'seed'].includes(actor) ? 'The system' : actor)
 
 type Words = { thing: string; add: string; change: string; remove: string }
 const THINGS: Record<string, Words> = {
@@ -105,10 +108,13 @@ export function auditSentence({ action, details: raw }: Pick<AuditEntry, 'action
   const subject = table === 'staff_schedule' && shown ? `a ${shown.toLowerCase()} shift` : join(words.thing, shown && `“${shown}”`)
   const fields = Object.keys(changed)
   const onlyField = fields.length === 1 ? fields[0]! : null
-  const change = onlyField
+  const single = onlyField ? object(changed[onlyField]) : {}
+  // Long or nested values stay in the audit log. A sentence names only the field.
+  const short = (value: unknown) => typeof value !== 'object' && String(value ?? '').length <= 40
+  const change = onlyField && short(single.from ?? '') && short(single.to ?? '')
     ? table === 'resort_settings'
-      ? `from ${auditValue(object(changed[onlyField]).from)} to ${auditValue(object(changed[onlyField]).to)}`
-      : `(${fieldName(onlyField)} from ${auditValue(object(changed[onlyField]).from)} to ${auditValue(object(changed[onlyField]).to)})`
-    : fields.length > 1 && `(${fields.map(fieldName).join(', ')})`
+      ? `from ${auditValue(single.from)} to ${auditValue(single.to)}`
+      : `(${fieldName(onlyField)} from ${auditValue(single.from)} to ${auditValue(single.to)})`
+    : fields.length > 0 && `(${fields.map(fieldName).join(', ')})`
   return join(does, subject, when && `for ${when}`, change)
 }

@@ -49,7 +49,7 @@ type NavProps = { me: Me; unread: number; onInk?: boolean; onPick?: () => void }
 function NavList({ me, unread, onInk = false, onPick }: NavProps) {
   const current = currentHref(usePathname())
   return navFor(me.role, me.staff_id).map((group) => (
-    <div key={group.heading ?? 'first'} className="mt-5 first:mt-0">
+    <div key={group.heading ?? 'first'} className="mt-4 first:mt-0">
       {group.heading && <p className={cx('mb-1 px-3 text-label', onInk ? 'text-aqua-text' : 'text-ink-soft')}>{group.heading}</p>}
       <ul>
         {group.items.map(({ href, label }) => (
@@ -60,7 +60,7 @@ function NavList({ me, unread, onInk = false, onPick }: NavProps) {
               aria-current={href === current ? 'page' : undefined}
               onClick={onPick}
               className={cx(
-                'flex min-h-11 items-center justify-between gap-2 rounded px-3 lg:min-h-9',
+                'flex min-h-11 items-center justify-between gap-2 rounded px-3 lg:min-h-8',
                 onInk ? 'hover:bg-white/10 aria-[current=page]:bg-white/15 aria-[current=page]:font-semibold' : 'hover:bg-sand aria-[current=page]:bg-aqua aria-[current=page]:font-semibold',
               )}
             >
@@ -106,7 +106,7 @@ export function AppShell({ me: first, children }: { me: Me; children: ReactNode 
       </a>
       <RemoveOldChats />
 
-      <div className="on-ink no-print hidden bg-ink text-white lg:block">
+      <header className="on-ink no-print hidden bg-ink text-white lg:block">
         <div className="sticky top-0 flex h-dvh flex-col">
           <div className="px-6 pb-5 pt-6">
             <Wordmark onInk />
@@ -122,16 +122,16 @@ export function AppShell({ me: first, children }: { me: Me; children: ReactNode 
             <LogoutButton onInk canReview={isLead} />
           </div>
         </div>
-      </div>
+      </header>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <div className="on-ink no-print flex min-h-14 items-center justify-between gap-3 bg-ink px-4 text-white md:px-8 lg:hidden">
+        <header className="on-ink no-print flex min-h-14 items-center justify-between gap-3 bg-ink px-4 text-white md:px-8 lg:hidden">
           <Wordmark onInk />
           <p className="text-right text-label leading-tight">
             {formatDay(me.today, 'day')}
             <span className="block text-aqua-text">{formatEthiopian(me.today)}</span>
           </p>
-        </div>
+        </header>
         <OfflineBanner />
         <main id="content" tabIndex={-1} className="w-full max-w-6xl flex-1 px-4 pb-28 pt-6 outline-none md:px-8 lg:px-10 lg:pb-16 lg:pt-8">
           {isLead && <OldDataNotice />}

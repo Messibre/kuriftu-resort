@@ -8,7 +8,7 @@ import { Section } from '@/components/ui/page'
 import { EmptyState, ErrorState, SlowNotice } from '@/components/ui/states'
 import { Table, type Column } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage } from '@/lib/api/client'
+import { errorMessage, fieldErrors } from '@/lib/api/client'
 import { useApprovePrice, usePricing } from '@/lib/api/pricing'
 import { useAddShift, useSetStaffCount } from '@/lib/api/schedule'
 import { useStaff } from '@/lib/api/staff'
@@ -40,7 +40,7 @@ function useSender<Item extends OldItem>(send: (item: Item) => Promise<unknown>)
         forget([item])
         sent += 1
       } catch (error) {
-        setErrors((all) => ({ ...all, [item.id]: errorMessage(error) }))
+        setErrors((all) => ({ ...all, [item.id]: Object.values(fieldErrors(error)).join(' ') || errorMessage(error) }))
       }
     }
     setBusy(false)
@@ -65,12 +65,13 @@ type ListProps<Item extends OldItem> = {
   note: string
   items: Item[]
   columns: Column<Item>[]
-  send: (item: Item) => Promise<unknown>
-  canSend: (item: Item) => boolean
+  /** Left out for damaged items: those can only be deleted. */
+  send?: (item: Item) => Promise<unknown>
+  canSend?: (item: Item) => boolean
   children?: ReactNode
 }
-function OldList<Item extends OldItem>({ title, note, items, columns, send, canSend, children }: ListProps<Item>) {
-  const sender = useSender(send)
+function OldList<Item extends OldItem>({ title, note, items, columns, send, canSend = () => true, children }: ListProps<Item>) {
+  const sender = useSender(send ?? (() => Promise.reject(new Error('Nothing to send'))))
   const [deleting, setDeleting] = useState<Item[]>([])
   const ready = items.filter(canSend)
   return (
@@ -80,9 +81,11 @@ function OldList<Item extends OldItem>({ title, note, items, columns, send, canS
       actions={
         <>
           <Button size="small" disabled={sender.busy} onClick={() => setDeleting(items)}>Delete all</Button>
-          <Button size="small" variant="primary" busy={sender.busy} busyText="Sending…" disabled={ready.length === 0} onClick={() => void sender.start(ready)}>
-            Send {ready.length} of {items.length}
-          </Button>
+          {send && (
+            <Button size="small" variant="primary" busy={sender.busy} busyText="Sending…" disabled={ready.length === 0} onClick={() => void sender.start(ready)}>
+              Send {ready.length} of {items.length}
+            </Button>
+          )}
         </>
       }
     >
@@ -101,7 +104,7 @@ function OldList<Item extends OldItem>({ title, note, items, columns, send, canS
             render: (item) => (
               <div>
                 <div className="flex gap-2 max-md:mt-2 md:justify-end">
-                  <Button size="small" disabled={sender.busy || !canSend(item)} onClick={() => void sender.start([item])}>Send</Button>
+                  {send && <Button size="small" disabled={sender.busy || !canSend(item)} onClick={() => void sender.start([item])}>Send</Button>}
                   <Button size="small" variant="quiet" disabled={sender.busy} onClick={() => setDeleting([item])}>Delete</Button>
                 </div>
                 {sender.errors[item.id] && <p role="alert" className="mt-1 text-small font-semibold text-bad">Not sent. {sender.errors[item.id]}</p>}
@@ -193,7 +196,6 @@ function Counts({ items }: { items: OldCount[] }) {
       title="Team sizes"
       note="How many people were planned for a department on one day."
       items={items}
-      canSend={() => true}
       send={(item) => save.mutateAsync(countToSend(item))}
       columns={[
         dayColumn(),
@@ -261,8 +263,6 @@ function Unreadable({ items }: { items: OldUnreadable[] }) {
       title="Cannot be read"
       note="These are damaged. They cannot be sent. Copy what you need, then delete them."
       items={items}
-      canSend={() => false}
-      send={() => Promise.reject(new Error('cannot be sent'))}
       columns={[{ key: 'raw', header: 'What is stored', render: (item) => <code className="text-small font-normal wrap-anywhere">{item.raw || 'Empty'}</code> }]}
     />
   )

@@ -2,14 +2,14 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { SetupNotice } from '@/components/ui/notice'
-import { Section } from '@/components/ui/page'
+import { Columns, Section } from '@/components/ui/page'
 import { SourceLabel, SourceMark } from '@/components/ui/labels'
 import { EmptyState, QueryView } from '@/components/ui/states'
 import { useToday } from '@/lib/api/today'
 import type { AuditEntry, Decision, ForecastDay, OnShift, Today } from '@/lib/api/types'
-import { auditSentence } from '@/lib/audit-text'
+import { actorName, auditSentence } from '@/lib/audit-text'
 import { cx } from '@/lib/cx'
-import { formatDay, formatEthiopian, formatTimestamp } from '@/lib/dates'
+import { formatDay, formatEthiopian, formatTimestamp, readableDays } from '@/lib/dates'
 import { DEMAND_NAMES, departmentName, percent, rooms } from '@/lib/format'
 
 export function TodayView({ today, isOwner }: { today: string; isOwner: boolean }) {
@@ -35,10 +35,10 @@ export function TodayView({ today, isOwner }: { today: string; isOwner: boolean 
             )}
             <Rooms data={data} />
             <Decisions items={data.decisions} />
-            <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-2">
+            <Columns>
               <WhoWorks people={data.on_shift} />
               <Changes entries={data.changes} />
-            </div>
+            </Columns>
           </div>
         )}
       </QueryView>
@@ -78,7 +78,7 @@ function Rooms({ data }: { data: Today }) {
   )
 }
 
-/** The next seven days. The height of each bar is the share of rooms, and the number is written above it. */
+/** The next seven days. The filled part of each bar is the share of rooms, and the number is written above it. */
 function Week({ days }: { days: ForecastDay[] }) {
   const most = Math.max(1, ...days.map((day) => day.rooms))
   const events = days.flatMap((day) => [
@@ -97,7 +97,8 @@ function Week({ days }: { days: ForecastDay[] }) {
                 {day.occupancy_pct === null ? Math.round(day.rooms) : percent(day.occupancy_pct)}
               </p>
               <svg aria-hidden viewBox="0 0 10 100" preserveAspectRatio="none" className="mt-1 h-20 w-full border-b border-ink">
-                <rect x="1" width="8" y={100 - share} height={share} className={day.demand === 'high' ? 'fill-lake' : 'fill-lake/40'} />
+                <rect x="1" width="8" height="100" className="fill-sand" />
+                <rect x="1" width="8" y={100 - share} height={share} className={day.demand === 'high' ? 'fill-lake' : 'fill-lake/50'} />
               </svg>
               <p className="mt-1.5 text-label font-semibold">{day.weekday.slice(0, 3)}</p>
               <p className="text-label text-ink-soft">{formatDay(day.date, 'short')}</p>
@@ -143,10 +144,9 @@ function Decisions({ items }: { items: Decision[] }) {
           {items.map((item) => (
             <li key={item.kind} className="border-b border-line last:border-0">
               <Link href={item.href} prefetch={false} className="-mx-3 flex min-h-16 items-center gap-4 rounded px-3 py-3 hover:bg-sand">
-                <span className="figures w-10 shrink-0 text-right text-figure font-semibold">{item.count}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-lake underline decoration-1 underline-offset-4">{item.title}</span>
-                  <span className="block text-small text-ink-soft">{item.detail}</span>
+                  <span className="block text-small text-ink-soft">{readableDays(item.detail)}</span>
                 </span>
                 <ChevronRight aria-hidden className="size-5 shrink-0 text-lake" />
               </Link>
@@ -199,7 +199,7 @@ function Changes({ entries }: { entries: AuditEntry[] }) {
           {entries.map((entry) => (
             <li key={entry.id} className="border-b border-line py-2.5">
               <p>
-                <span className="font-semibold">{entry.actor}</span> {auditSentence(entry)}
+                <span className="font-semibold">{actorName(entry.actor)}</span> {auditSentence(entry)}
               </p>
               <p className="figures text-small text-ink-soft">{formatTimestamp(entry.at)}</p>
             </li>

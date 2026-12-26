@@ -35,7 +35,7 @@ export function Table<Row>({ caption, columns, rows, rowKey, phone = 'list' }: T
         <thead role="rowgroup">
           <tr role="row" className="border-b border-ink">
             {columns.map((column) => (
-              <th key={column.key} role="columnheader" scope="col" className={cx('py-2 pr-4 text-left align-bottom text-small font-semibold last:pr-0', right(column))}>
+              <th key={column.key} role="columnheader" scope="col" className={cx('py-2 pr-6 text-left align-bottom text-small font-semibold last:pr-0', right(column))}>
                 {column.bare ? <span className="sr-only">{column.header}</span> : column.header}
               </th>
             ))}
@@ -46,11 +46,11 @@ export function Table<Row>({ caption, columns, rows, rowKey, phone = 'list' }: T
             <tr key={rowKey(row)} role="row" className="border-b border-line">
               {columns.map((column, index) =>
                 index === 0 ? (
-                  <th key={column.key} role="rowheader" scope="row" className={cx('py-3 pr-4 text-left align-top font-semibold', right(column))}>
+                  <th key={column.key} role="rowheader" scope="row" className={cx('py-3 pr-6 text-left align-top font-semibold', right(column))}>
                     {column.render(row)}
                   </th>
                 ) : (
-                  <td key={column.key} role="cell" data-label={column.bare ? undefined : column.header} className={cx('py-3 pr-4 align-top last:pr-0', right(column))}>
+                  <td key={column.key} role="cell" data-label={column.bare ? undefined : column.header} className={cx('py-3 pr-6 align-top last:pr-0', right(column))}>
                     <div>{column.render(row)}</div>
                   </td>
                 ),

@@ -6,7 +6,7 @@ const OWNER: Role[] = ['owner']
 
 export type NavItem = { href: string; label: string; roles: Role[] }
 export const NAV: { heading: string | null; items: NavItem[] }[] = [
-  { heading: null, items: [{ href: '/', label: 'Today', roles: LEADS }, { href: '/my-shifts', label: 'My shifts', roles: ALL }] },
+  { heading: null, items: [{ href: '/', label: 'Today', roles: LEADS }, { href: '/my-shifts', label: 'My shifts', roles: ALL }, { href: '/notifications', label: 'Notifications', roles: ALL }] },
   {
     heading: 'Plan',
     items: [
@@ -27,7 +27,6 @@ export const NAV: { heading: string | null; items: NavItem[] }[] = [
   {
     heading: 'Help',
     items: [
-      { href: '/notifications', label: 'Notifications', roles: ALL },
       { href: '/assistant', label: 'Assistant', roles: LEADS },
       { href: '/help', label: 'How to use this', roles: ALL },
     ],

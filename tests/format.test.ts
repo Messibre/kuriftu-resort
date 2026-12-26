@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { auditSentence } from '@/lib/audit-text'
+import { actorName, auditSentence } from '@/lib/audit-text'
+import { readableDays } from '@/lib/dates'
 import { niceTicks, runs } from '@/lib/chart'
 import { departmentName, money, number, percent, readNumber, rooms, share } from '@/lib/format'
 
@@ -65,5 +66,14 @@ describe('audit sentences', () => {
     for (const details of [null, 'text', [], { changed: null, values: 3 }]) {
       expect(typeof auditSentence({ action: 'events.update', details: details as never })).toBe('string')
     }
+  })
+})
+
+describe('words for people', () => {
+  it('never shows raw data in a sentence', () => {
+    const sentence = auditSentence({ action: 'model_versions.update', details: { changed: { metrics: { from: { mae: 1 }, to: { mae: 2 } } } } })
+    expect(sentence).toBe('updated the forecast model (metrics)')
+    expect(actorName('system')).toBe('The system')
+    expect(readableDays('For the next 7 days, first on 2026-12-26.')).toBe('For the next 7 days, first on Sat 26 Dec.')
   })
 })

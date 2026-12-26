@@ -68,6 +68,9 @@ export function formatRange(start: string, end: string): string {
   return `${formatDay(start, sameYear ? 'short' : 'medium')} to ${formatDay(end, sameYear ? 'short' : 'medium')}${sameYear ? ` ${end.slice(0, 4)}` : ''}`
 }
 
+/** Messages from the server hold days like 2026-12-26. This makes them readable. */
+export const readableDays = (text: string) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (day) => (isDay(day) ? formatDay(day, 'day') : day))
+
 /** A time stamp from the server, shown in the resort's own time. */
 export function formatTimestamp(at: string): string {
   const date = new Date(at)

@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           >
             <Check aria-hidden className="size-5 shrink-0 text-aqua-text" />
             <span>{message.text}</span>
-            <button type="button" className="min-h-11 min-w-11 px-3 font-semibold text-aqua-text underline underline-offset-4" onClick={() => { setMessage(null); setHeld(false) }}>
+            <button type="button" className="min-h-11 shrink-0 px-3 font-semibold text-aqua-text underline underline-offset-4" onClick={() => { setMessage(null); setHeld(false) }}>
               Close
             </button>
           </div>
