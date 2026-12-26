@@ -14,8 +14,8 @@ function makeClient() {
         retry: (failures, error) => error instanceof ApiError && error.code === 'service_down' && failures < 3,
         retryDelay: (attempt) => Math.min(2000 * 2 ** attempt, 15_000),
       },
-      // A change is never sent twice by itself.
-      mutations: { retry: false },
+      // A change is never sent twice by itself, and never kept to be sent later when the phone is online again.
+      mutations: { retry: false, networkMode: 'always' },
     },
   })
 }
