@@ -23,6 +23,7 @@ export function LinkDialog({ link, onClose }: { link: OneTimeLink; onClose: () =
   return (
     <Dialog
       open
+      closeQuestion={copied === 'yes' ? undefined : 'You did not copy the link yet. You cannot see it again.'}
       onClose={onClose}
       title={link.kind === 'invite' ? `${link.name} is invited. Send this link` : `Send this link to ${link.name}`}
       actions={

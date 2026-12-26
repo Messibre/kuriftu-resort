@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Checkbox, Field, Input, NumberInput, Select } from '@/components/ui/field'
-import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { fieldErrors } from '@/lib/api/client'
 import { useAddStaff, useUpdateStaff } from '@/lib/api/staff'
 import type { Staff } from '@/lib/api/types'
 import { departmentName, readNumber } from '@/lib/format'
@@ -108,7 +108,7 @@ export function StaffForm({ person, departments, currency, onClose, onSwitchOff 
         <Field label="Most hours in 7 days" optional hint="Nobody gets more than 48 hours." error={errors['availability.max_hours_week']}>
           <NumberInput value={hours} onChange={setHours} unit="hours" />
         </Field>
-        {error && <Notice tone="error" title="Not saved">{errorMessage(error)}</Notice>}
+        {error && <SaveError error={error} />}
       </div>
     </Dialog>
   )

@@ -22,13 +22,16 @@ export async function POST(request: NextRequest) {
   const person = `${address} ${email}`
   if (!loginByAddress.allow(address) || !loginByPerson.allow(person)) return tooManyTries()
 
+  // A wrong password always takes about the same time, so nobody can find out which emails exist.
+  const slow = new Promise((resolve) => setTimeout(resolve, 700))
   try {
     const tokens = await signIn(email, password)
     loginByPerson.clear(person)
     return addCookies(okResponse({ ok: true }), loginCookies(tokens, getEnv().secureCookies))
   } catch (error) {
     // The same words for an unknown email, a wrong password and a blocked account.
-    if (error instanceof AuthRefused) return errorResponse(401, 'not_logged_in', 'The email or password is not right.')
-    return serviceDown()
+    if (!(error instanceof AuthRefused)) return serviceDown()
+    await slow
+    return errorResponse(401, 'not_logged_in', 'The email or password is not right.')
   }
 }

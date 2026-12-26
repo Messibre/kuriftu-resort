@@ -3,7 +3,8 @@ import type { NextRequest } from 'next/server'
 import { allowedPath } from './allowlist'
 import { addCookies, clearedCookies, loginCookies, readTokens } from './cookies'
 import { getEnv } from './env'
-import { errorResponse, notLoggedIn, serviceDown, wrongOrigin } from './errors'
+import { errorResponse, lostAnswer, notLoggedIn, serviceDown, wrongOrigin } from './errors'
+import { readLimited } from './read-limited'
 import { isSameSite } from './security'
 import { AuthRefused, refreshTokens, secondsLeft } from './supabase'
 
@@ -31,8 +32,9 @@ export async function forward(request: NextRequest): Promise<Response> {
 
   let body: string | undefined
   if (request.method === 'POST' || request.method === 'PUT') {
-    body = await request.text()
-    if (body.length > MAX_BODY) return errorResponse(422, 'invalid', 'This is too much data to send at once.')
+    const text = await readLimited(request, MAX_BODY)
+    if (text === null) return errorResponse(422, 'invalid', 'This is too much data to send at once.')
+    body = text
     if (body && !request.headers.get('content-type')?.startsWith('application/json')) {
       return errorResponse(422, 'invalid', 'Send the data as JSON.')
     }
@@ -78,6 +80,7 @@ export async function forward(request: NextRequest): Promise<Response> {
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]),
     })
 
+  const noAnswer = () => (request.method === 'GET' ? serviceDown() : lostAnswer())
   let answer: Response
   try {
     answer = await send()
@@ -89,7 +92,7 @@ export async function forward(request: NextRequest): Promise<Response> {
       answer = await send()
     }
   } catch {
-    return addCookies(serviceDown(), newCookies)
+    return addCookies(noAnswer(), newCookies)
   }
 
   const type = answer.headers.get('content-type') ?? ''
@@ -97,7 +100,7 @@ export async function forward(request: NextRequest): Promise<Response> {
   if (!answer.ok && !type.includes('application/json')) {
     await answer.body?.cancel()
     return addCookies(
-      answer.status === 500 ? errorResponse(500, 'server_error', 'Something went wrong on the server.') : serviceDown(),
+      answer.status === 500 && request.method === 'GET' ? errorResponse(500, 'server_error', 'Something went wrong on the server.') : noAnswer(),
       newCookies,
     )
   }

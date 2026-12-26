@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { errorMessage } from '@/lib/api/client'
 import { cx } from '@/lib/cx'
 import { Button } from './button'
@@ -14,6 +14,8 @@ type DialogProps = {
   actions?: ReactNode
   /** side: a panel on the right, for longer forms. */
   place?: 'center' | 'side'
+  /** Asks this before closing with Escape or Close, for things that cannot be seen again. Typed text is always asked about. */
+  closeQuestion?: string
 }
 
 /** The browser's own dialog: it keeps the keyboard inside, closes with Escape and gives focus back. */
@@ -21,9 +23,27 @@ export function Dialog(props: DialogProps) {
   return props.open ? <OpenDialog {...props} /> : null
 }
 
-function OpenDialog({ onClose, title, children, actions, place = 'center' }: DialogProps) {
+function OpenDialog({ onClose, title, children, actions, place = 'center', closeQuestion }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const typedIn = useRef(new Set<EventTarget>())
+  const [question, setQuestion] = useState<string | null>(null)
+  const questionBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (question === null) return
+    const field = document.activeElement
+    questionBox.current?.querySelector<HTMLElement>('button:last-of-type')?.focus()
+    return () => {
+      if (field instanceof HTMLElement && field.isConnected) field.focus()
+    }
+  }, [question])
+  const tryToClose = () => {
+    const typed = [...typedIn.current].some((field) => field instanceof HTMLElement && field.isConnected)
+    const ask = closeQuestion ?? (typed ? 'What you typed is not saved.' : null)
+    if (ask && question === null) setQuestion(ask)
+    else if (question !== null) setQuestion(null)
+    else onClose()
+  }
 
   useEffect(() => {
     const dialog = ref.current
@@ -32,6 +52,11 @@ function OpenDialog({ onClose, title, children, actions, place = 'center' }: Dia
     return () => {
       dialog?.close()
       if (before instanceof HTMLElement && before.isConnected) before.focus()
+      // The button that opened this may disappear a moment later, for example after a delete. Do not lose the place then.
+      const watch = setInterval(() => {
+        if (document.activeElement === document.body && !before?.isConnected) document.getElementById('content')?.focus({ preventScroll: true })
+      }, 300)
+      setTimeout(() => clearInterval(watch), 5000)
     }
   }, [])
 
@@ -46,7 +71,7 @@ function OpenDialog({ onClose, title, children, actions, place = 'center' }: Dia
       )}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        tryToClose()
       }}
     >
       <div className={cx('flex max-h-[inherit] flex-col', place === 'side' && 'sm:h-full')}>
@@ -54,12 +79,21 @@ function OpenDialog({ onClose, title, children, actions, place = 'center' }: Dia
           <h2 id={titleId} className="pt-2 text-section">
             {title}
           </h2>
-          <Button variant="quiet" onClick={onClose}>
+          <Button variant="quiet" onClick={tryToClose}>
             Close
           </Button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
-        {actions && <div className="flex flex-wrap justify-end gap-3 border-t border-line px-5 py-3">{actions}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4" onInput={(event) => typedIn.current.add(event.target)}>{children}</div>
+        {question !== null && (
+          <div ref={questionBox} role="alertdialog" aria-label="Close this?" className="border-t border-line px-5 py-3">
+            <p className="font-semibold">{question} Close anyway?</p>
+            <div className="mt-3 flex flex-wrap justify-end gap-3">
+              <Button onClick={onClose}>Close anyway</Button>
+              <Button variant="primary" onClick={() => setQuestion(null)}>Go back</Button>
+            </div>
+          </div>
+        )}
+        {actions && question === null && <div className="flex flex-wrap justify-end gap-3 border-t border-line px-5 py-3">{actions}</div>}
       </div>
     </dialog>
   )

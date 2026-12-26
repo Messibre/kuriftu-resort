@@ -6,12 +6,15 @@ export class ApiError extends Error {
   readonly code: ErrorCode
   readonly status: number
   readonly fields: Record<string, string>
-  constructor(code: ErrorCode, message: string, status: number, fields: Record<string, string> = {}) {
+  /** The change was sent but no answer came back: it may be saved. */
+  readonly unsure: boolean
+  constructor(code: ErrorCode, message: string, status: number, fields: Record<string, string> = {}, unsure = false) {
     super(message)
     this.name = 'ApiError'
     this.code = code
     this.status = status
     this.fields = fields
+    this.unsure = unsure
   }
 }
 
@@ -28,8 +31,8 @@ export function withQuery(path: string, query: Query = {}): string {
 
 async function toError(response: Response): Promise<ApiError> {
   try {
-    const { error } = (await response.json()) as { error: { code: ErrorCode; message: string; fields?: Record<string, string> } }
-    if (error.code && error.message) return new ApiError(error.code, error.message, response.status, error.fields)
+    const { error } = (await response.json()) as { error: { code: ErrorCode; message: string; fields?: Record<string, string>; unsure?: boolean } }
+    if (error.code && error.message) return new ApiError(error.code, error.message, response.status, error.fields, error.unsure === true)
   } catch {
     // Not our error shape. Use plain words below.
   }
@@ -37,11 +40,14 @@ async function toError(response: Response): Promise<ApiError> {
 }
 
 function goToLogin() {
+  // What somebody is typing in a dialog must not be lost. The next request after closing it goes to the login.
+  if (document.querySelector('dialog[open]')) return
   const next = window.location.pathname + window.location.search
   window.location.assign(`/login?next=${encodeURIComponent(next)}`)
 }
 
 async function send(method: string, path: string, { query, body, signal }: Options = {}): Promise<Response> {
+  const offlineBefore = typeof navigator !== 'undefined' && !navigator.onLine
   const timeout = AbortSignal.timeout(TIMEOUT_MS)
   let response: Response
   try {
@@ -58,11 +64,15 @@ async function send(method: string, path: string, { query, body, signal }: Optio
     const offline = typeof navigator !== 'undefined' && !navigator.onLine
     const start = offline ? 'You are offline.' : 'The server did not answer.'
     const end = method === 'GET' ? 'Try again in a minute.' : 'We do not know if this was saved. Check before you try again.'
-    throw new ApiError('service_down', offline && method !== 'GET' ? `${start} This was not saved.` : `${start} ${end}`, 0)
+    if (offlineBefore && method !== 'GET') throw new ApiError('service_down', 'You are offline. This was not saved.', 0)
+    throw new ApiError('service_down', `${start} ${end}`, 0, {}, method !== 'GET')
   }
   if (response.ok) return response
   const error = await toError(response)
-  if (error.status === 401 && !path.startsWith('/auth/')) goToLogin()
+  if (error.status === 401 && !path.startsWith('/auth/')) {
+    if (method === 'GET') goToLogin()
+    else throw new ApiError('not_logged_in', 'Your login has ended. Log in again in a new tab, then come back here and save.', 401)
+  }
   throw error
 }
 
@@ -72,7 +82,7 @@ async function json<T>(method: string, path: string, options?: Options): Promise
     return (await response.json()) as T
   } catch {
     // An answer we cannot read is not a success.
-    throw new ApiError('server_error', 'The server sent an answer we could not read. Check if the change was saved.', response.status)
+    throw new ApiError('server_error', 'The server sent an answer we could not read. Check if the change was saved.', response.status, {}, method !== 'GET')
   }
 }
 

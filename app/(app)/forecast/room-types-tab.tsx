@@ -3,12 +3,12 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { Checkbox, Field, Input, NumberInput } from '@/components/ui/field'
-import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { Section } from '@/components/ui/page'
 import { EmptyState, QueryView } from '@/components/ui/states'
 import { Table } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { fieldErrors } from '@/lib/api/client'
 import { useDeletePriceRule, usePriceRules, useSavePriceRule } from '@/lib/api/pricing'
 import type { PriceRule } from '@/lib/api/types'
 import { money, readNumber } from '@/lib/format'
@@ -128,7 +128,7 @@ function RuleForm({ rule, names, currency, onClose }: { rule: PriceRule | null; 
           })}
         </fieldset>
         <Checkbox label="Suggest prices for this room type" hint="Turn this off for rooms you do not sell now. Nothing is deleted." checked={active} onChange={setActive} />
-        {save.isError && <Notice tone="error" title="Not saved">{errorMessage(save.error)}</Notice>}
+        {save.isError && <SaveError error={save.error} />}
       </form>
     </Dialog>
   )

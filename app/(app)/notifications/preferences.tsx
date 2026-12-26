@@ -1,9 +1,9 @@
 'use client'
 import { Field, Select, Switch } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { QueryView } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage } from '@/lib/api/client'
 import { useNotificationPreferences, useSaveNotificationPreferences } from '@/lib/api/notifications'
 import type { NotificationPreference } from '@/lib/api/types'
 
@@ -54,7 +54,7 @@ function Preference({ item, emailAvailable }: { item: NotificationPreference; em
         </div>
       )}
       {save.isPending && <p role="status" className="text-small text-ink-soft">Saving…</p>}
-      {save.isError && <Notice tone="error" title="Not saved">{errorMessage(save.error)}</Notice>}
+      {save.isError && <SaveError error={save.error} />}
     </li>
   )
 }

@@ -46,7 +46,7 @@ const DEPARTMENTS: Record<string, string> = {
 /** Owners may add departments, so unknown names are made readable too. */
 export function departmentName(key: string): string {
   const text = key.replaceAll('_', ' ').trim()
-  return DEPARTMENTS[key] ?? text.charAt(0).toUpperCase() + text.slice(1)
+  return Object.hasOwn(DEPARTMENTS, key) ? DEPARTMENTS[key]! : text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export const ROLE_NAMES = { owner: 'Owner', manager: 'Manager', staff: 'Staff' } as const

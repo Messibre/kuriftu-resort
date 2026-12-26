@@ -83,16 +83,30 @@ export function secondsLeft(access: string | undefined, now = Date.now()): numbe
 
 const KEEP_MS = 10_000
 const running = new Map<string, Promise<Tokens>>()
+const ended = new Set<string>()
+const keyOf = (refresh: string) => createHash('sha256').update(refresh).digest('hex')
+
+/** After logging out, a renewal that is still running must not give the login back. */
+export function forget(refresh: string) {
+  const key = keyOf(refresh)
+  running.delete(key)
+  ended.add(key)
+  setTimeout(() => ended.delete(key), 60_000).unref()
+}
 
 /**
  * Gets new tokens. A page often sends several requests at once, all with the same old refresh token.
  * They share one call, because a refresh token may be used only once.
  */
 export function refreshTokens(refresh: string): Promise<Tokens> {
-  const key = createHash('sha256').update(refresh).digest('hex')
+  const key = keyOf(refresh)
+  if (ended.has(key)) return Promise.reject(new AuthRefused(401, 'logged_out'))
   const existing = running.get(key)
   if (existing) return existing
-  const promise = call('/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: refresh } }).then(toTokens)
+  const promise = call('/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: refresh } }).then((data) => {
+    if (ended.has(key)) throw new AuthRefused(401, 'logged_out')
+    return toTokens(data)
+  })
   running.set(key, promise)
   promise.then(
     () => setTimeout(() => running.delete(key), KEEP_MS).unref(),

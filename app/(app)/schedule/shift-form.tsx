@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { DateInput, Field, Input, Select } from '@/components/ui/field'
 import { Notice } from '@/components/ui/notice'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { SaveError } from '@/components/ui/save-error'
+import { fieldErrors } from '@/lib/api/client'
 import { useAddShift, useUpdateShift } from '@/lib/api/schedule'
 import type { Schedule, Shift, ShiftResult } from '@/lib/api/types'
 import { addDays, formatDay, isDay } from '@/lib/dates'
@@ -136,7 +137,7 @@ export function ShiftForm({ data, start, warnings, onUnsure, onClose, onDelete, 
         <p className="text-small text-ink-soft">
           {shift ? (shift.status === 'published' ? 'Published. A new draft keeps it.' : `Draft. ${SOURCES[shift.source]}`) : 'It is added as a draft. Staff see it after you publish.'}
         </p>
-        {error && <Notice tone="error" title="Not saved">{errorMessage(error)}</Notice>}
+        {error && <SaveError error={error} />}
       </div>
     </Dialog>
   )

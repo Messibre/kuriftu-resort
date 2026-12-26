@@ -54,8 +54,8 @@ export function PeopleView({ myId }: { myId: string }) {
       </QueryView>
       <Section title="What each role can do">
         <dl className="max-w-prose space-y-3">
-          <div><dt className="font-semibold">Owner</dt><dd>Everything, also settings, pay, accounts and backups.</dd></div>
-          <div><dt className="font-semibold">Manager</dt><dd>Forecast, prices, staff, schedules, promotions, feedback and results. No settings and no accounts.</dd></div>
+          <div><dt className="font-semibold">Owner</dt><dd>Everything, also settings, team rules, accounts and backups.</dd></div>
+          <div><dt className="font-semibold">Manager</dt><dd>Forecast, prices, staff with their hourly pay, schedules, promotions, feedback and results. No settings and no accounts.</dd></div>
           <div><dt className="font-semibold">Staff</dt><dd>Only their own shifts and notifications. Link the account to a name on the staff list, or they see no shifts.</dd></div>
         </dl>
       </Section>

@@ -188,9 +188,9 @@ export type SystemPart = { status: 'ok' | 'off' | 'error'; message: string }
 export type SystemStatus = Record<'api' | 'database' | 'model' | 'assistant' | 'email', SystemPart>
 export type ModelList = { current: ModelInfo | null; versions: ModelInfo[] }
 
-export type OnShift = { staff_id: number; name: string; department: string; shift_start: string; shift_end: string }
+export type OnShift = { staff_id: number; name: string; department: string; shift_start: string; shift_end: string; state: 'now' | 'later' | 'finished' }
 export type Decision = {
-  kind: 'prices' | 'schedule' | 'unfilled' | 'actuals' | 'feedback'; count: number; title: string; detail: string; href: string
+  kind: 'prices' | 'price_check' | 'schedule' | 'unfilled' | 'actuals' | 'feedback'; count: number; title: string; detail: string; href: string
 }
 export type Today = {
   today: Day; missing: Missing

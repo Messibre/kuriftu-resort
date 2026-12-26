@@ -2,8 +2,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Notice } from '@/components/ui/notice'
-import { errorMessage } from '@/lib/api/client'
+import { SaveError } from '@/components/ui/save-error'
 
 type FormDialogProps = {
   title: string
@@ -35,7 +34,7 @@ export function FormDialog({ title, onClose, saveText, onSave, busy, error, plac
         <>
           {error ? (
             <div className="w-full">
-              <Notice tone="error" title="Not saved">{errorMessage(error)}</Notice>
+              <SaveError error={error} />
             </div>
           ) : null}
           <Button onClick={onClose}>Cancel</Button>

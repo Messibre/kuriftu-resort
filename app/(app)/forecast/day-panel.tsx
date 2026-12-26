@@ -6,9 +6,10 @@ import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { Field, Input, NumberInput, Textarea } from '@/components/ui/field'
 import { SourceLabel } from '@/components/ui/labels'
 import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { QueryView } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { fieldErrors } from '@/lib/api/client'
 import { useForecast, useRemoveSetRooms, useSetRooms } from '@/lib/api/forecast'
 import { useApprovePrice, usePricing, useWithdrawPrice } from '@/lib/api/pricing'
 import type { Forecast, ForecastDay, PriceRow } from '@/lib/api/types'
@@ -154,7 +155,7 @@ function RoomsForm({ day, totalRooms, onClose }: { day: ForecastDay; totalRooms:
       <Field label="Why" error={errors.reason}>
         <Textarea rows={2} maxLength={500} value={reason} onChange={setReason} placeholder="For example: a group of 20 rooms is confirmed" />
       </Field>
-      {save.isError && <Notice tone="error" title="Not saved">{errors.date ?? errorMessage(save.error)}</Notice>}
+      {save.isError && <SaveError error={save.error} text={errors.date} />}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="primary" busy={save.isPending}>Save the number</Button>
         <Button variant="quiet" onClick={onClose}>Cancel</Button>
@@ -229,8 +230,8 @@ function Price({ row, currency }: { row: PriceRow; currency: string }) {
               </Button>
             )}
           </div>
-          {approve.isError && <div className="mt-3"><Notice tone="error" title="Not approved">{priceProblem(approve.error)}</Notice></div>}
-          {withdraw.isError && <div className="mt-3"><Notice tone="error" title="Not withdrawn">{priceProblem(withdraw.error)}</Notice></div>}
+          {approve.isError && <div className="mt-3"><SaveError error={approve.error} title="Not approved" text={priceProblem(approve.error)} /></div>}
+          {withdraw.isError && <div className="mt-3"><SaveError error={withdraw.error} title="Not withdrawn" text={priceProblem(withdraw.error)} /></div>}
         </>
       )}
     </div>
@@ -263,7 +264,7 @@ function PriceForm({ row, currency, onClose, onSaved }: { row: PriceRow; currenc
       <Field label="Note" optional error={errors.note}>
         <Input maxLength={500} value={note} onChange={setNote} />
       </Field>
-      {approve.isError && <Notice tone="error" title="Not approved">{errors.date ?? errors.room_type ?? errorMessage(approve.error)}</Notice>}
+      {approve.isError && <SaveError error={approve.error} title="Not approved" text={errors.date ?? errors.room_type} />}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="primary" busy={approve.isPending}>Approve this price</Button>
         <Button variant="quiet" onClick={onClose}>Cancel</Button>

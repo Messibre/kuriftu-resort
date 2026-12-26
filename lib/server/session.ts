@@ -51,6 +51,11 @@ export const getMe = cache(async (): Promise<Me | null> => {
   }
 })
 
+/** Is somebody logged in in this browser? For a warning only, never for access. */
+export async function hasLogin(): Promise<boolean> {
+  return (await cookies()).has(cookieNames(getEnv().secureCookies).refresh)
+}
+
 /**
  * Put this first in every page. The API checks the role again on every request;
  * this only makes sure nobody is shown a page they cannot use.

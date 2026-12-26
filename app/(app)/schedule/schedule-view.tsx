@@ -55,7 +55,7 @@ export function ScheduleView({ today, currency, isOwner }: { today: string; curr
             <p className="text-section font-semibold">{formatRange(range.start_date, range.end_date)}</p>
             <p className="text-small text-ink-soft">{formatEthiopian(range.start_date, false)} to {formatEthiopian(range.end_date)}</p>
           </div>
-          <nav aria-label="Weeks" className="no-print flex gap-2">
+          <nav aria-label="Weeks" className="no-print flex flex-wrap gap-2">
             <Button icon={<ChevronLeft aria-hidden className="size-4" />} onClick={() => go(addDays(monday, -7))}>Previous</Button>
             <Button disabled={monday === thisWeek} onClick={() => go(thisWeek)}>This week</Button>
             <Button onClick={() => go(addDays(monday, 7))}>Next <ChevronRight aria-hidden className="size-4" /></Button>

@@ -18,6 +18,8 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers },
+      // These two addresses hold a one-time token.
+      ...['/accept-invite', '/reset-password'].map((source) => ({ source, headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] })),
       { source: '/api/:path*', headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'" }] },
     ]
   },

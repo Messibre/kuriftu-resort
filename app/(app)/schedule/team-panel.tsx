@@ -5,8 +5,9 @@ import { Dialog } from '@/components/ui/dialog'
 import { Field, NumberInput, Textarea } from '@/components/ui/field'
 import { SourceLabel } from '@/components/ui/labels'
 import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { fieldErrors } from '@/lib/api/client'
 import { useClearStaffCount, useSetStaffCount } from '@/lib/api/schedule'
 import type { Schedule, StaffingDay } from '@/lib/api/types'
 import { formatDay, formatEthiopian } from '@/lib/dates'
@@ -117,7 +118,7 @@ function TeamSize({ date, department, approved, recommended, onDone }: TeamSizeP
         <Textarea rows={2} maxLength={500} value={reason} onChange={setReason} placeholder="For example: a wedding dinner" />
       </Field>
       {(errors.department ?? errors.date) && <Notice tone="error">{errors.department ?? errors.date}</Notice>}
-      {set.isError && <Notice tone="error" title="Not saved">{errorMessage(set.error)}</Notice>}
+      {set.isError && <SaveError error={set.error} />}
       <Button variant="primary" busy={set.isPending} onClick={save}>Save the number</Button>
       {approved !== null && recommended !== null && (
         <div>
@@ -125,7 +126,7 @@ function TeamSize({ date, department, approved, recommended, onDone }: TeamSizeP
             Go back to the forecast number, {people(recommended)}
           </Button>
           <p className="mt-1 text-small text-ink-soft">The number then follows the forecast again.</p>
-          {clear.isError && <Notice tone="error" title="Not changed">{errorMessage(clear.error)}</Notice>}
+          {clear.isError && <SaveError error={clear.error} title="Not changed" />}
         </div>
       )}
     </section>

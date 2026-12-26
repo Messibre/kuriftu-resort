@@ -2,6 +2,7 @@ import 'server-only'
 import type { NextRequest } from 'next/server'
 import { getEnv } from './env'
 import { errorResponse, wrongOrigin } from './errors'
+import { readLimited } from './read-limited'
 import { isSameSite } from './security'
 
 /** Reads a small JSON form that must come from our own pages. */
@@ -10,9 +11,9 @@ export async function readForm(request: NextRequest): Promise<Record<string, str
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
     return errorResponse(422, 'invalid', 'Send the data as JSON.')
   }
-  const text = await request.text()
+  const text = await readLimited(request, 10_000)
   try {
-    if (text.length > 10_000) throw new Error('too long')
+    if (text === null) throw new Error('too long')
     const data: unknown = JSON.parse(text)
     if (typeof data !== 'object' || data === null) throw new Error('not a form')
     return Object.fromEntries(Object.entries(data).filter((pair): pair is [string, string] => typeof pair[1] === 'string'))

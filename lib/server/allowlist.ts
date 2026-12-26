@@ -5,7 +5,8 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 const DATE = '\\d{4}-\\d{2}-\\d{2}'
 const ID = '\\d{1,18}'
 const UUID = '[0-9a-fA-F-]{36}'
-const NAME = '[^/]{1,300}'
+// A name may hold a slash. It is checked and sent in its encoded form, so it can never become a part of the address.
+const NAME = '[^/]{1,900}'
 
 // The only requests that are passed on. Taken from docs/CONTRACT.md in the API repo.
 // /health, /docs, /openapi.json and /model/reload are left out on purpose.
@@ -64,9 +65,9 @@ const COMPILED = RULES.map(([path, methods]) => ({ pattern: new RegExp(`^${path}
 
 /** Returns the path to call on the API, or null when the request is not on the list. */
 export function allowedPath(method: string, segments: string[]): string | null {
-  if (segments.some((part) => part === '' || part === '.' || part === '..' || /[/\\\u0000-\u001f]/.test(part))) return null
-  const path = segments.join('/')
+  if (segments.some((part) => part === '' || part === '.' || /[\\\u0000-\u001f]/.test(part) || part.split('/').some((piece) => ['', '.', '..'].includes(piece.trim())))) return null
+  const path = segments.map(encodeURIComponent).join('/')
   const rule = COMPILED.find(({ pattern }) => pattern.test(path))
   if (!rule || !(rule.methods as string[]).includes(method)) return null
-  return `/${segments.map(encodeURIComponent).join('/')}`
+  return `/${path}`
 }

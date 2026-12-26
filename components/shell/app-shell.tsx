@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, Bell, Menu, Sun, TrendingUp, UserRound } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Dialog } from '@/components/ui/dialog'
 import { OfflineBanner } from '@/components/ui/states'
@@ -31,6 +31,11 @@ function useCurrentPerson(first: Me): Me {
   useEffect(() => {
     if (changed) window.location.assign('/')
   }, [changed])
+  // After midnight the pages get the new day from the server. Typed text stays.
+  const router = useRouter()
+  useEffect(() => {
+    if (data.today !== first.today) router.refresh()
+  }, [data.today, first.today, router])
   useEffect(() => {
     const channel = new BroadcastChannel(LOGOUT_CHANNEL)
     channel.onmessage = () => window.location.assign('/login')

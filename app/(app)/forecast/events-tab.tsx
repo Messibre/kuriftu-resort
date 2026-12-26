@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/choice'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { DateInput, Field, Input, Select, Textarea } from '@/components/ui/field'
-import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { Section } from '@/components/ui/page'
 import { EmptyState, QueryView } from '@/components/ui/states'
 import { Table } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { fieldErrors } from '@/lib/api/client'
 import { useAddEvent, useDeleteEvent, useEvents, useHolidays, useUpdateEvent } from '@/lib/api/events'
 import type { Demand, ResortEvent } from '@/lib/api/types'
 import { addDays, formatDay, formatEthiopian, isDay } from '@/lib/dates'
@@ -150,7 +150,7 @@ function EventForm({ event, onClose }: { event: ResortEvent | null; onClose: () 
           <Select value={impact} onChange={setImpact} placeholder="Not known" options={Object.entries(IMPACT).map(([value, label]) => ({ value, label }))} />
         </Field>
         <Field label="Details" optional error={errors.description}><Textarea rows={2} maxLength={500} value={description} onChange={setDescription} /></Field>
-        {save.isError && <Notice tone="error" title="Not saved">{errorMessage(save.error)}</Notice>}
+        {save.isError && <SaveError error={save.error} />}
       </form>
     </Dialog>
   )

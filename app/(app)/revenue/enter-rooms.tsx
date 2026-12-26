@@ -3,10 +3,10 @@ import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, NumberInput } from '@/components/ui/field'
-import { Notice } from '@/components/ui/notice'
+import { SaveError } from '@/components/ui/save-error'
 import { Section } from '@/components/ui/page'
 import { useToast } from '@/components/ui/toast'
-import { errorMessage, fieldErrors } from '@/lib/api/client'
+import { fieldErrors } from '@/lib/api/client'
 import { useSaveOccupancy } from '@/lib/api/revenue'
 import type { RevenueDay } from '@/lib/api/types'
 import { formatDay, formatEthiopian } from '@/lib/dates'
@@ -81,7 +81,7 @@ function MissingDay({ date, totalRooms, currency, onSaved }: Common & { date: st
           <Button type="submit" busy={form.save.isPending} aria-label={form.save.isPending ? undefined : `Save ${formatDay(date, 'day')}`}>Save</Button>
         </div>
       </form>
-      {form.save.isError && <div className="mt-3"><Notice tone="error" title="Not saved">{form.errors.date ?? errorMessage(form.save.error)}</Notice></div>}
+      {form.save.isError && <div className="mt-3"><SaveError error={form.save.error} text={form.errors.date} /></div>}
     </li>
   )
 }
@@ -109,7 +109,7 @@ export function EditRooms({ day, totalRooms, currency, onClose }: Common & { day
         <Field label="Average rate" optional hint="Room revenue of the night divided by the rooms sold." error={form.errors.average_rate}>
           <NumberInput value={form.rate} onChange={form.setRate} unit={`${currency} a night`} />
         </Field>
-        {form.save.isError && <Notice tone="error" title="Not saved">{form.errors.date ?? errorMessage(form.save.error)}</Notice>}
+        {form.save.isError && <SaveError error={form.save.error} text={form.errors.date} />}
       </form>
     </Dialog>
   )

@@ -158,13 +158,15 @@ function Decisions({ items }: { items: Decision[] }) {
   )
 }
 
+const SHIFT_STATE = { now: 'Working now', later: 'Starts later', finished: 'Finished' } as const
+
 function WhoWorks({ people }: { people: OnShift[] }) {
   const groups = [...new Set(people.map((person) => person.department))].map((department) => ({
     department,
     people: people.filter((person) => person.department === department).sort((a, b) => a.shift_start.localeCompare(b.shift_start)),
   }))
   return (
-    <Section title="On shift today" note="From the published schedule">
+    <Section title="On shift today" note="From the published schedule. Last night's shifts show until they end.">
       {groups.length === 0 ? (
         <p>
           No published shifts for today.{' '}
@@ -178,7 +180,10 @@ function WhoWorks({ people }: { people: OnShift[] }) {
               {group.people.map((person) => (
                 <li key={`${person.staff_id}-${person.shift_start}`} className="flex justify-between gap-4 border-b border-line py-2">
                   <span className="min-w-0">{person.name}</span>
-                  <span className="figures shrink-0">{person.shift_start} to {person.shift_end}</span>
+                  <span className="shrink-0 text-right">
+                    <span className="figures block">{person.shift_start} to {person.shift_end}</span>
+                    <span className={cx('block text-small', person.state === 'now' ? 'font-semibold' : 'text-ink-soft')}>{SHIFT_STATE[person.state]}</span>
+                  </span>
                 </li>
               ))}
             </ul>

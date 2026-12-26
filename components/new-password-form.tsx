@@ -7,9 +7,9 @@ import { Notice } from '@/components/ui/notice'
 import { MIN_PASSWORD, passwordProblem } from '@/lib/password'
 import { usePost } from '@/lib/use-form'
 
-type Props = { type: 'invite' | 'recovery'; token: string | null }
+type Props = { type: 'invite' | 'recovery'; token: string | null; loggedIn: boolean }
 
-export function NewPasswordForm({ type, token: fromAddress }: Props) {
+export function NewPasswordForm({ type, token: fromAddress, loggedIn }: Props) {
   // Kept here only. The address bar and the browser history lose it at once.
   const [token] = useState(fromAddress)
   const [password, setPassword] = useState('')
@@ -47,6 +47,7 @@ export function NewPasswordForm({ type, token: fromAddress }: Props) {
       }}
     >
       <h1 className="text-title">{type === 'invite' ? 'Welcome. Choose your password' : 'Choose a new password'}</h1>
+      {loggedIn && <Notice tone="warn" title="Somebody is logged in in this browser">This link is for the person who got it. When you save, that login ends here and the person of this link is logged in.</Notice>}
       <div>
         <p>A good password:</p>
         <ul className="ml-5 list-disc">

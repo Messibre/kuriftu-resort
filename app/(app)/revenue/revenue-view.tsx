@@ -126,10 +126,10 @@ function Totals({ data: { actual, forecast, labour, currency, days, start_date, 
           ) : (
             <>
               <p className="figures text-figure font-semibold">{money(forecast.revenue, currency, 'No approved prices')}</p>
-              <p className="mt-1.5"><SourceLabel source="forecast"><span>for {reach('forecast')}</span></SourceLabel></p>
+              <p className="mt-1.5"><SourceLabel source="forecast"><span>for {forecast.days_without_price > 0 && forecast.revenue !== null ? `${count(forecast.days - forecast.days_without_price, 'day')} with approved prices, in ` : ''}{reach('forecast')}</span></SourceLabel></p>
               {forecast.days_without_price > 0 && (
                 <p className="mt-2">
-                  {count(forecast.days_without_price, 'day has', 'days have')} no approved price and {forecast.days_without_price === 1 ? 'is' : 'are'} not in this amount.{' '}
+                  {count(forecast.days_without_price, 'day has', 'days have')} no approved price for every room type and {forecast.days_without_price === 1 ? 'is' : 'are'} not in this amount.{' '}
                   <Link prefetch={false} href="/forecast?tab=prices&days=30" className="link inline-block py-1">Approve prices</Link>
                 </p>
               )}

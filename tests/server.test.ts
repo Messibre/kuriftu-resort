@@ -69,6 +69,12 @@ describe('allowed API addresses', () => {
   it('refuses a hidden slash in a name', () => {
     expect(allowedPath('DELETE', ['pricing', 'rules', '../../model'])).toBeNull()
     expect(allowedPath('DELETE', ['pricing', 'rules', '..'])).toBeNull()
+    expect(allowedPath('DELETE', ['pricing', 'rules', 'a/../b'])).toBeNull()
+    expect(allowedPath('DELETE', ['pricing', 'rules', '/b'])).toBeNull()
+    expect(allowedPath('GET', ['staff/1'])).toBeNull()
+  })
+  it('lets an old name with a slash be deleted, in its encoded form', () => {
+    expect(allowedPath('DELETE', ['pricing', 'rules', 'Suite / Garden'])).toBe('/pricing/rules/Suite%20%2F%20Garden')
   })
 })
 
@@ -147,6 +153,28 @@ describe('gateway', () => {
   const json = (body: unknown, status = 200) => Response.json(body, { status })
   const renewed = () => json({ access_token: token(3600, 'new'), refresh_token: 'refresh-2' })
   const code = async (response: Response) => ((await response.json()) as { error: { code: string } }).error.code
+  it('says "we do not know" when the answer to a change got lost', async () => {
+    const headers = { origin: SITE, 'content-type': 'application/json' }
+    const post = () => forward('feedback', { method: 'POST', access: token(3600), headers, body: '{}' })
+    const error = async (response: Response) => ((await response.json()) as { error: { message: string; unsure?: boolean } }).error
+    answer = () => { throw new TypeError('connection lost') }
+    expect(await error(await post())).toMatchObject({ unsure: true, message: expect.stringContaining('We do not know if this was saved') })
+    expect((await error(await forward('today', { access: token(3600) }))).unsure).toBeUndefined()
+    answer = () => new Response('<h1>Bad gateway</h1>', { status: 502, headers: { 'content-type': 'text/html' } })
+    expect((await error(await post())).unsure).toBe(true)
+  })
+  it('stops reading a body that is too large', async () => {
+    const response = await forward('feedback', { method: 'POST', access: token(3600), headers: { origin: SITE, 'content-type': 'application/json' }, body: 'x'.repeat(300_000) })
+    expect([response.status, calls.length]).toEqual([422, 0])
+  })
+  it('gives no login back after logging out', async () => {
+    const { forget, refreshTokens } = await import('@/lib/server/supabase')
+    answer = renewed
+    const running = refreshTokens('refresh-9')
+    forget('refresh-9')
+    await expect(running).rejects.toThrow('refused')
+    await expect(refreshTokens('refresh-9')).rejects.toThrow('refused')
+  })
   const sentHeaders = (call: Call | undefined) => new Headers(call?.init.headers)
 
   it('adds the token and hides everything else', async () => {

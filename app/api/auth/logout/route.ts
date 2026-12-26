@@ -3,7 +3,7 @@ import { addCookies, clearedCookies, readTokens } from '@/lib/server/cookies'
 import { getEnv } from '@/lib/server/env'
 import { okResponse, wrongOrigin } from '@/lib/server/errors'
 import { isSameSite } from '@/lib/server/security'
-import { refreshTokens, secondsLeft, signOut } from '@/lib/server/supabase'
+import { forget, refreshTokens, secondsLeft, signOut } from '@/lib/server/supabase'
 
 export async function POST(request: NextRequest) {
   const env = getEnv()
@@ -18,5 +18,6 @@ export async function POST(request: NextRequest) {
     // This browser is logged out anyway. The login service may keep the session until it ends by itself.
     ended = false
   }
+  if (refresh) forget(refresh)
   return addCookies(okResponse({ ok: true, session_ended: ended }), clearedCookies(env.secureCookies))
 }

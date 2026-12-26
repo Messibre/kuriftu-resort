@@ -62,6 +62,22 @@
     line-height: 1.5;
     overflow-wrap: break-word;
   }
+  /* One very long word in a name must not make the page wider than the screen. */
+  main :is(li, li p) {
+    overflow-wrap: anywhere;
+  }
+  main :is(td, th[scope='row']) {
+    max-width: 18rem;
+  }
+  main :is(a, button) {
+    overflow-wrap: break-word;
+  }
+  @media (width < 48rem) {
+    main :is(td, th[scope='row']) {
+      max-width: none;
+      overflow-wrap: anywhere;
+    }
+  }
   h1,
   h2,
   h3 {
