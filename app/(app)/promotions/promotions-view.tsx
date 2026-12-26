@@ -10,6 +10,7 @@ import { EmptyState, QueryView } from '@/components/ui/states'
 import { Table } from '@/components/ui/table'
 import { useToast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/api/client'
+import { usePriceRules } from '@/lib/api/pricing'
 import { useDeletePromotion, usePromotions, useUpdatePromotion } from '@/lib/api/promotions'
 import type { Promotion } from '@/lib/api/types'
 import { daysBetween, formatEthiopian, formatRange, isDay } from '@/lib/dates'
@@ -28,6 +29,7 @@ const GROUPS: { state: PromotionState; title: string; empty?: string }[] = [
 
 export function PromotionsView({ today }: { today: string }) {
   const query = usePromotions()
+  usePriceRules() // so the form opens with its room types
   const [asked, setAsked] = useState<Asked | null>(null)
   const close = () => setAsked(null)
   return (
@@ -75,7 +77,7 @@ function List({ title, rows, today, onAsk }: { title: string; rows: Promotion[];
           key: 'title',
           header: 'Promotion',
           render: (row) => (
-            <div className="md:w-60 lg:w-72">
+            <div className="md:w-44 lg:w-72">
               <p>{row.title}</p>
               {row.description && <p className="whitespace-pre-line text-small font-normal text-ink-soft">{row.description}</p>}
             </div>
@@ -87,11 +89,11 @@ function List({ title, rows, today, onAsk }: { title: string; rows: Promotion[];
           render: (row) => {
             const left = timeLeft(row, today)
             return (
-              <>
+              <div className="md:min-w-44">
                 <p className="figures">{formatRange(row.start_date, row.end_date)}</p>
                 <p className="figures text-small text-ink-soft">{formatEthiopian(row.start_date)} to {formatEthiopian(row.end_date)}</p>
                 {left && <p className="text-small font-semibold">{left}</p>}
-              </>
+              </div>
             )
           },
         },
@@ -156,7 +158,7 @@ function Download({ promotions, today }: { promotions: Promotion[]; today: strin
         : null
   return (
     <Section title="Download" note="The file has every promotion with at least one day between these dates.">
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+      <div className="mb-4 flex flex-wrap items-start gap-x-4 gap-y-3">
         <Field label="From"><DateInput value={range.start_date} onChange={(start_date) => setRange({ ...range, start_date })} /></Field>
         <Field label="To" error={problem}><DateInput value={range.end_date} onChange={(end_date) => setRange({ ...range, end_date })} /></Field>
       </div>

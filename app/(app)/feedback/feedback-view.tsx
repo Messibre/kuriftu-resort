@@ -110,7 +110,7 @@ function Comment({ item }: { item: Feedback }) {
   const label = SENTIMENTS.find((entry) => entry.value === item.sentiment)?.label
   return (
     <li className="border-b border-line py-4">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
         <p className="figures font-semibold">{item.rating} of 5</p>
         <p className="text-small"><StatusText status={item.sentiment === 'negative' ? 'warn' : item.sentiment === 'positive' ? 'ok' : 'neutral'}>{label}</StatusText></p>
         <p className="figures text-small text-ink-soft">{formatDay(item.date)} · {formatEthiopian(item.date)}</p>

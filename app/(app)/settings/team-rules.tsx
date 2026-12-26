@@ -103,8 +103,7 @@ function RuleForm({ rule, rules, saved, currency, onClose }: RuleFormProps) {
   const [active, setActive] = useState(rule.is_active)
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
   // The server names a field like rules.0.guest_ratio.
-  const fromServer = Object.fromEntries(Object.entries(fieldErrors(save.error)).map(([key, text]) => [key.split('.').at(-1), text]))
-  const errors: Record<string, string | undefined> = { ...fromServer, ...problems }
+  const errors = Object.fromEntries(Object.entries(fieldErrors(save.error, problems)).map(([key, text]) => [key.split('.').at(-1), text]))
 
   const read = {
     guest_ratio: readNumber(ratio, { label: 'the number of rooms', min: 1, max: 1000 }),

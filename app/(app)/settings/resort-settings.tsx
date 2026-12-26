@@ -71,8 +71,8 @@ const ROWS: Row[] = [
     title: 'Days to forecast',
     keys: ['forecast_horizon_days'],
     show: (settings) => { const days = numberOf(settings, 'forecast_horizon_days'); return days === null ? 'Not set' : count(days, 'day') },
-    effect: 'Kept for later. The forecast page does not read it yet. You choose the number of days there.',
-    until: 'It has no effect yet.',
+    effect: 'Meant for how many days the forecast page shows first. That page does not read it yet: you choose the days there.',
+    until: 'It changes nothing today.',
   },
 ]
 
@@ -107,15 +107,16 @@ function SettingRow({ row, settings, onEdit }: { row: Row; settings: Setting[]; 
         <h3 className="text-base font-normal text-ink-soft">{row.title}</h3>
         <p className="figures text-section font-semibold">{row.show(settings)}</p>
         {!confirmed && (
-          <p className="mt-1 text-small">
-            <StatusText status="warn">{missing ? 'Not set yet' : 'Not confirmed yet'}</StatusText>. {missing ? 'Type it to see occupancy, busy days and prices.' : row.until}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small">
+            <StatusText status="warn">{missing ? 'Not set yet' : 'Not confirmed yet'}</StatusText>
+            <span>{missing ? 'Type it to see occupancy, busy days and prices.' : row.until}</span>
           </p>
         )}
         <p className="mt-1 max-w-prose text-small">{row.effect}</p>
         {confirmed && saved && <p className="figures text-small text-ink-soft">Saved by {actorName(by ?? 'Unknown').replace(/^The/, 'the')}, {formatTimestamp(saved)}</p>}
       </div>
       <div className="md:self-center">
-        <Button size="small" variant={confirmed ? 'secondary' : 'primary'} onClick={onEdit}>
+        <Button size="small" onClick={onEdit}>
           {confirmed ? 'Change' : missing ? 'Set it' : 'Check and confirm'}<span className="sr-only">: {row.title}</span>
         </Button>
       </div>
@@ -138,7 +139,7 @@ function SettingForm({ row, settings, onClose }: { row: Row; settings: Setting[]
   )
   const [days, setDays] = useState(() => daysOf(settings))
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(save.error), ...problems }
+  const errors = fieldErrors(save.error, problems)
 
   const send = () => {
     const found: Record<string, string | undefined> = {}

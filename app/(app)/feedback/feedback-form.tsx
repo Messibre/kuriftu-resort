@@ -23,7 +23,7 @@ export function FeedbackForm({ today, onClose }: { today: string; onClose: () =>
   const [guest, setGuest] = useState('')
   const [source, setSource] = useState('admin')
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(add.error), ...problems }
+  const errors = fieldErrors(add.error, problems)
 
   const save = () => {
     const found = {

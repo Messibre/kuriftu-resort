@@ -80,7 +80,7 @@ function Accounts({ title, rows, users, myId, staffName, onAsk }: AccountsProps)
           key: 'name',
           header: 'Name',
           render: (user) => (
-            <div className="wrap-anywhere">
+            <div className="wrap-anywhere md:w-52">
               {nameOf(user)}{user.user_id === myId && ' (you)'}
               <span className="block text-small font-normal text-ink-soft">{user.email}</span>
               <span className="figures block text-small font-normal text-ink-soft">Added {formatDay(resortToday(new Date(user.created_at)))}</span>

@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { lastDays, PeriodFilter } from '@/components/period-filter'
 import { Button } from '@/components/ui/button'
 import { Field, Select } from '@/components/ui/field'
@@ -101,29 +101,35 @@ function Days({ entries }: { entries: AuditEntry[] }) {
 }
 
 function Entry({ entry, nameOf }: { entry: AuditEntry; nameOf: Map<number, string> }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
   const details = auditDetails(entry)
   const role = entry.actor_role && entry.actor_role in ROLE_NAMES ? ROLE_NAMES[entry.actor_role as keyof typeof ROLE_NAMES] : null
   const show = ({ field }: AuditDetail, value: unknown) =>
     field === 'staff_id' && typeof value === 'number' ? (nameOf.get(value) ?? `Staff number ${value}`) : auditValue(value, field)
   return (
-    <li className="border-b border-line py-3">
+    <li className="border-b border-line py-2.5">
       <p className="wrap-anywhere"><span className="font-semibold">{actorName(entry.actor)}</span> {auditSentence(entry)}</p>
-      <p className="figures text-small text-ink-soft">{formatTimestamp(entry.at).slice(-5)}{role && `, ${role.toLowerCase()}`}</p>
-      {details.length > 0 && (
-        <details className="mt-1">
-          <summary className="link inline-block py-1.5 text-small font-semibold">{details[0] && 'from' in details[0] ? 'Before and after' : 'All details'}</summary>
-          <dl className="mt-1 space-y-2 border-l-4 border-line pl-4 text-small">
-            {details.map((detail) => (
-              <div key={detail.field} className="grid gap-x-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
-                <dt className="text-ink-soft first-letter:uppercase">{fieldName(detail.field)}</dt>
-                <dd className="wrap-anywhere">
-                  {'from' in detail && <><span className="text-ink-soft">Before:</span> {show(detail, detail.from)}<br /><span className="text-ink-soft">After:</span> </>}
-                  <span className="font-semibold">{show(detail, detail.to)}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </details>
+      <div className="flex flex-wrap items-center gap-x-4 text-small">
+        <p className="figures text-ink-soft">{formatTimestamp(entry.at).slice(-5)}{role && `, ${role.toLowerCase()}`}</p>
+        {details.length > 0 && (
+          <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} className="link min-h-7 pointer-coarse:min-h-11" onClick={() => setOpen(!open)}>
+            {open ? 'Hide' : 'Show'} {details[0] && 'from' in details[0] ? 'before and after' : 'details'}
+          </button>
+        )}
+      </div>
+      {open && (
+        <dl id={id} className="my-2 space-y-2 border-l-4 border-line pl-4 text-small">
+          {details.map((detail) => (
+            <div key={detail.field} className="grid gap-x-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
+              <dt className="text-ink-soft first-letter:uppercase">{fieldName(detail.field)}</dt>
+              <dd className="wrap-anywhere">
+                {'from' in detail && <><span className="text-ink-soft">Before:</span> {show(detail, detail.from)}<br /><span className="text-ink-soft">After:</span> </>}
+                <span className="font-semibold">{show(detail, detail.to)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
     </li>
   )

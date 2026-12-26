@@ -42,7 +42,7 @@ export function InviteForm({ users, onClose, onLink }: { users: UserAccount[]; o
   const [role, setRole] = useState('')
   const [staffId, setStaffId] = useState('')
   const [problems, setProblems] = useState<Problems>({})
-  const errors: Problems = { ...fieldErrors(invite.error), ...problems }
+  const errors = fieldErrors(invite.error, problems)
   const save = () => {
     const found = {
       full_name: name.trim() ? undefined : 'Type the name.',
@@ -77,7 +77,7 @@ export function EditAccount({ user, users, isMe, onClose }: { user: UserAccount;
   const [role, setRole] = useState<string>(user.role)
   const [staffId, setStaffId] = useState(user.staff_id === null ? '' : String(user.staff_id))
   const [problems, setProblems] = useState<Problems>({})
-  const errors: Problems = { ...fieldErrors(update.error), ...problems }
+  const errors = fieldErrors(update.error, problems)
   const locked = isLastOwner(user, users)
   const save = () => {
     const full_name = name.trim()

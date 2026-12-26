@@ -26,7 +26,7 @@ export function PromotionForm({ promotion, today, onClose }: { promotion?: Promo
   const [roomTypes, setRoomTypes] = useState(promotion?.room_types ?? [])
   const [active, setActive] = useState(promotion?.is_active ?? true)
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(change.error), ...problems }
+  const errors = fieldErrors(change.error, problems)
 
   const save = () => {
     const percent = readNumber(discount, { label: 'the discount', min: 0, max: 100 })
@@ -35,7 +35,7 @@ export function PromotionForm({ promotion, today, onClose }: { promotion?: Promo
       start_date: isDay(start) ? undefined : 'Choose the first day.',
       end_date: !isDay(end) ? 'Choose the last day.' : end < start ? 'The last day must not be before the first day.' : undefined,
       discount_percent: percent.value === 0 ? 'The discount must be more than 0.' : percent.error,
-      room_types: roomTypes.length === 0 && rules.data?.rules.length ? 'Choose at least one room type.' : undefined,
+      room_types: roomTypes.length > 0 || rules.data?.rules.length === 0 ? undefined : 'Choose at least one room type.',
     }
     setProblems(found)
     if (percent.value === null || Object.values(found).some(Boolean)) return

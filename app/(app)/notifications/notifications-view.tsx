@@ -110,7 +110,7 @@ function Message({ item, role }: { item: Notification; role: Role }) {
       <p>{readableDays(item.message)}</p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
         <p className="figures text-small text-ink-soft">{formatTimestamp(item.created_at)}</p>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1 max-sm:-ml-3">
           {!item.is_read && (
             <Button size="small" variant="quiet" busy={read.isPending} onClick={() => read.mutate(item.id)}>Mark as read<span className="sr-only">: {item.title}</span></Button>
           )}
