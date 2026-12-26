@@ -1,4 +1,5 @@
 import { TriangleAlert } from 'lucide-react'
+import { SourceMark } from '@/components/ui/labels'
 import type { Shift } from '@/lib/api/types'
 import { cx } from '@/lib/cx'
 import { formatDay } from '@/lib/dates'
@@ -52,6 +53,7 @@ export function Legend() {
           {status === 'draft' ? 'Draft. Only managers see it.' : 'Published. Staff see it.'}
         </span>
       ))}
+      <span className="flex items-center gap-2"><SourceMark source="manager" /> Need set by a manager</span>
       <span className="text-ink-soft">Drag a shift to another day or person, or open it to change it. Arrow keys work too.</span>
     </div>
   )

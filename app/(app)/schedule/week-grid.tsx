@@ -41,6 +41,7 @@ export function WeekGrid({ onDrop, ...props }: BoardProps & { onDrop: (shift: Sh
   const [over, setOver] = useState<string | null>(null)
 
   const groups = teams(data)
+  const needKnown = data.coverage.some((item) => item.needed !== null)
   // Row numbers for the arrow keys: one row for each department and one for each person.
   const firstRow = groups.map((_, index) => groups.slice(0, index).reduce((sum, group) => sum + group.people.length + 1, 0))
   const stop = (row: number, column: number) => ({ 'data-cell': `${row}:${column}`, tabIndex: active === `${row}:${column}` ? 0 : -1 })
@@ -142,7 +143,7 @@ export function WeekGrid({ onDrop, ...props }: BoardProps & { onDrop: (shift: Sh
           </th>
           {days.map((date) => (
             <th key={date} scope="col" className="sticky top-0 z-10 border-b-2 border-ink bg-paper px-1 py-2 align-bottom">
-              <span className="block">{weekdayName(date).slice(0, 3)} {formatDay(date, 'short')}</span>
+              <span className="block">{weekdayName(date).slice(0, 3)} <span className="whitespace-nowrap">{formatDay(date, 'short')}</span></span>
               <span className="block text-label font-normal text-ink-soft">{formatEthiopian(date, false)}</span>
               {holidays.has(date) && <span className="block text-label">{holidays.get(date)}</span>}
               <span className="figures block text-label font-normal">
@@ -160,7 +161,7 @@ export function WeekGrid({ onDrop, ...props }: BoardProps & { onDrop: (shift: Sh
             <tr>
               <th scope="row" className="border-b border-ink pb-2 pr-2 pt-6 text-left align-bottom">
                 {departmentName(group.department)}
-                <span className="block text-label font-normal text-ink-soft">people needed</span>
+                <span className="block text-label font-normal text-ink-soft">{needKnown ? 'people needed' : 'people on shift'}</span>
               </th>
               {days.map((date, column) => (
                 <td key={date} role="gridcell" className={cx('border-b border-ink p-0.5 pt-4 align-bottom', todayLook(date))}>

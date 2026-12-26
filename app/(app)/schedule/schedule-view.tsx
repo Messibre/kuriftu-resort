@@ -201,7 +201,7 @@ function Week({ data, today, currency, isOwner, ready, reload }: WeekProps) {
 
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <ul className="space-y-1">
-          {data.shifts.length === 0 && <li className="font-semibold">There are no shifts in this week yet.</li>}
+          {data.shifts.length === 0 && <li className="font-semibold">{isPast ? 'There were no shifts in this week.' : 'There are no shifts in this week yet.'}</li>}
           {data.shifts.length > 0 && needKnown && (
             <li>
               {missingCount > 0 ? (
