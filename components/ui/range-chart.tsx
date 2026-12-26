@@ -23,15 +23,19 @@ type RangeChartProps = {
   /** Turns a number into text with its unit, for example rooms or percent from lib/format. */
   format: (value: number | null) => string
   capacity?: { value: number; label: string } | null
+  /** What the notes are, for example "Event or holiday". Days with a note then get a mark on the bottom line. */
+  noteLabel?: string
 }
 
 const LEFT = 40
 const RIGHT = 10
 const TOP = 14
 const BOTTOM = 26
+const NOTE_MARK = 'M0,-10L5,0H-5Z'
+const tickText = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 const LEGEND = { actual: 'Actual', forecast: 'Forecast', manager: 'Set by manager' }
 
-export function RangeChart({ title, points, format, capacity }: RangeChartProps) {
+export function RangeChart({ title, points, format, capacity, noteLabel }: RangeChartProps) {
   const [view, setView] = useState<'chart' | 'table'>('chart')
   const [width, setWidth] = useState(0)
   const [chosen, setChosen] = useState<number | null>(null)
@@ -106,6 +110,11 @@ export function RangeChart({ title, points, format, capacity }: RangeChartProps)
               <span aria-hidden className="h-3 w-5 bg-lake/20" /> Likely range
             </li>
           )}
+          {noteLabel && points.some((point) => point.note) && (
+            <li className="flex items-center gap-1.5">
+              <svg aria-hidden viewBox="0 0 12 12" className="size-3"><path d={NOTE_MARK} transform="translate(6 11)" className="fill-ink" /></svg> {noteLabel}
+            </li>
+          )}
         </ul>
         <SegmentedControl
           label={`${title}: how to show it`}
@@ -125,7 +134,7 @@ export function RangeChart({ title, points, format, capacity }: RangeChartProps)
             { key: 'value', header: title, align: 'right', render: (point) => format(point.value) },
             ...(band.length > 0 ? [{ key: 'range', header: 'Likely range', align: 'right' as const, render: (point: ChartPoint) => range(point) ?? 'No range' }] : []),
             { key: 'source', header: 'Source', render: (point) => (point.value === null ? 'No data' : LEGEND[point.source]) },
-            ...(points.some((point) => point.note) ? [{ key: 'note', header: 'Note', render: (point: ChartPoint) => point.note ?? '' }] : []),
+            ...(points.some((point) => point.note) ? [{ key: 'note', header: noteLabel ?? 'Note', render: (point: ChartPoint) => point.note ?? '' }] : []),
           ]}
         />
       ) : (
@@ -156,7 +165,7 @@ export function RangeChart({ title, points, format, capacity }: RangeChartProps)
                   {ticks.map((tick) => (
                     <g key={tick}>
                       <line x1={LEFT} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} className={tick === 0 ? 'stroke-ink' : 'stroke-line'} />
-                      <text x={LEFT - 8} y={y(tick) + 4} textAnchor="end" className="figures fill-ink-soft text-label">{tick.toLocaleString('en-US')}</text>
+                      <text x={LEFT - 8} y={y(tick) + 4} textAnchor="end" className="figures fill-ink-soft text-label">{tick < 10_000 ? tick.toLocaleString('en-US') : tickText.format(tick)}</text>
                     </g>
                   ))}
                   {points.map((point, at) =>
@@ -174,6 +183,9 @@ export function RangeChart({ title, points, format, capacity }: RangeChartProps)
                     </g>
                   )}
                   <line x1={x(index)} x2={x(index)} y1={TOP} y2={TOP + plotHeight} className={chosen === null ? 'stroke-transparent' : 'stroke-ink'} />
+                  {noteLabel && points.map((point, at) => point.note && (
+                    <path key={point.date} d={NOTE_MARK} transform={`translate(${x(at)} ${y(0)})`} className="fill-ink stroke-paper" />
+                  ))}
                   {lines.map((line) => <path key={line.at} d={line.d} className={line.actual ? 'stroke-ink' : 'stroke-lake'} strokeWidth="2" strokeLinecap="round" />)}
                   {points.map((point, at) => {
                     if (point.value === null || (gap < 14 && point.source !== 'manager' && at !== index && points.length > 1)) return null
