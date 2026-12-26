@@ -1,55 +1,23 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ReactQueryProvider } from "@/components/react-query-provider";
-import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+import '@fontsource-variable/noto-sans/wght.css'
+import '@fontsource-variable/noto-sans-ethiopic/wght.css'
+import './globals.css'
+import type { Metadata, Viewport } from 'next'
+import { connection } from 'next/server'
+import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
-  title: "Gezana Solution Admin Dashboard",
-  description: "Resort Management System - AI Powered",
-  generator: "Gezana Solution",
-  icons: {
-    icon: [
-      {
-        url: "/Gezana.jpg",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/Gezana.jpg",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/Gezana.jpg",
-        type: "image/jpeg",
-      },
-    ],
-    apple: "/Gezana.jpg",
-  },
-};
+  title: { default: 'Gezana Solution', template: '%s · Gezana Solution' },
+  description: 'Work tool for resort staff. Login needed.',
+  robots: { index: false, follow: false, noarchive: true },
+}
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#1f2b3a' }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Every page is made per request, so its scripts carry the one-time number from proxy.ts.
+  await connection()
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <ReactQueryProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem={false}
-            disableTransitionOnChange
-          >
-            {children}
-          </ThemeProvider>
-        </ReactQueryProvider>
-        <Analytics />
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
-  );
+  )
 }

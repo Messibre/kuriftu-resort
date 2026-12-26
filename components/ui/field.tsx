@@ -1,244 +1,200 @@
 'use client'
+import { createContext, useContext, useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { cx } from '@/lib/cx'
+import { formatDay, formatEthiopian, isDay } from '@/lib/dates'
 
-import { useMemo } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
+type FieldContext = { id: string; describedBy?: string; invalid: boolean; required: boolean }
+const Context = createContext<FieldContext | null>(null)
 
-import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
-
-function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
-  return (
-    <fieldset
-      data-slot="field-set"
-      className={cn(
-        'flex flex-col gap-6',
-        'has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
-        className,
-      )}
-      {...props}
-    />
-  )
+type FieldProps = {
+  label: string
+  hint?: ReactNode
+  /** What is wrong, in simple words. Usually fieldErrors(mutation.error).name */
+  error?: string | null
+  optional?: boolean
+  children: ReactNode
 }
 
-function FieldLegend({
-  className,
-  variant = 'legend',
-  ...props
-}: React.ComponentProps<'legend'> & { variant?: 'legend' | 'label' }) {
+/** Gives the input inside it a label, a hint and an error that screen readers announce. */
+export function Field({ label, hint, error, optional = false, children }: FieldProps) {
+  const id = useId()
+  const describedBy = cx(hint ? `${id}-hint` : null, error ? `${id}-error` : null) || undefined
   return (
-    <legend
-      data-slot="field-legend"
-      data-variant={variant}
-      className={cn(
-        'mb-3 font-medium',
-        'data-[variant=legend]:text-base',
-        'data-[variant=label]:text-sm',
-        className,
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1 block font-semibold">
+        {label}
+        {optional && <span className="font-normal text-ink-soft"> (optional)</span>}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className="mb-1.5 text-small text-ink-soft">
+          {hint}
+        </p>
       )}
-      {...props}
-    />
-  )
-}
-
-function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="field-group"
-      className={cn(
-        'group/field-group @container/field-group flex w-full flex-col gap-7 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-const fieldVariants = cva(
-  'group/field flex w-full gap-3 data-[invalid=true]:text-destructive',
-  {
-    variants: {
-      orientation: {
-        vertical: ['flex-col [&>*]:w-full [&>.sr-only]:w-auto'],
-        horizontal: [
-          'flex-row items-center',
-          '[&>[data-slot=field-label]]:flex-auto',
-          'has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
-        ],
-        responsive: [
-          'flex-col [&>*]:w-full [&>.sr-only]:w-auto @md/field-group:flex-row @md/field-group:items-center @md/field-group:[&>*]:w-auto',
-          '@md/field-group:[&>[data-slot=field-label]]:flex-auto',
-          '@md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
-        ],
-      },
-    },
-    defaultVariants: {
-      orientation: 'vertical',
-    },
-  },
-)
-
-function Field({
-  className,
-  orientation = 'vertical',
-  ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof fieldVariants>) {
-  return (
-    <div
-      role="group"
-      data-slot="field"
-      data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
-  )
-}
-
-function FieldContent({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="field-content"
-      className={cn(
-        'group/field-content flex flex-1 flex-col gap-1.5 leading-snug',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldLabel({
-  className,
-  ...props
-}: React.ComponentProps<typeof Label>) {
-  return (
-    <Label
-      data-slot="field-label"
-      className={cn(
-        'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50',
-        'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4',
-        'has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:border-primary dark:has-data-[state=checked]:bg-primary/10',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="field-label"
-      className={cn(
-        'flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  return (
-    <p
-      data-slot="field-description"
-      className={cn(
-        'text-muted-foreground text-sm leading-normal font-normal group-has-[[data-orientation=horizontal]]/field:text-balance',
-        'last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5',
-        '[&>a:hover]:text-primary [&>a]:underline [&>a]:underline-offset-4',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-function FieldSeparator({
-  children,
-  className,
-  ...props
-}: React.ComponentProps<'div'> & {
-  children?: React.ReactNode
-}) {
-  return (
-    <div
-      data-slot="field-separator"
-      data-content={!!children}
-      className={cn(
-        'relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2',
-        className,
-      )}
-      {...props}
-    >
-      <Separator className="absolute inset-0 top-1/2" />
-      {children && (
-        <span
-          className="bg-background text-muted-foreground relative mx-auto block w-fit px-2"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
+      <Context.Provider value={{ id, describedBy, invalid: Boolean(error), required: !optional }}>{children}</Context.Provider>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-small font-semibold text-bad">
+          {error}
+        </p>
       )}
     </div>
   )
 }
 
-function FieldError({
-  className,
-  children,
-  errors,
-  ...props
-}: React.ComponentProps<'div'> & {
-  errors?: Array<{ message?: string } | undefined>
-}) {
-  const content = useMemo(() => {
-    if (children) {
-      return children
-    }
-
-    if (!errors) {
-      return null
-    }
-
-    if (errors.length === 1 && errors[0]?.message) {
-      return errors[0].message
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {errors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
-        )}
-      </ul>
-    )
-  }, [children, errors])
-
-  if (!content) {
-    return null
+function useFieldProps() {
+  const field = useContext(Context)
+  if (!field) return {}
+  return {
+    id: field.id,
+    'aria-describedby': field.describedBy,
+    'aria-invalid': field.invalid || undefined,
+    'aria-required': field.required || undefined,
   }
+}
 
+const box =
+  'block min-h-11 w-full min-w-0 rounded border border-edge bg-sheet px-3 py-2 text-base text-ink disabled:bg-sand aria-invalid:border-2 aria-invalid:border-bad'
+
+type Plain<Tag extends 'input' | 'textarea' | 'select'> = Omit<ComponentProps<Tag>, 'className' | 'onChange' | 'value' | 'id'> & {
+  value: string
+  onChange: (value: string) => void
+}
+
+export function Input({ onChange, ...rest }: Plain<'input'>) {
+  return <input {...useFieldProps()} {...rest} className={box} onChange={(event) => onChange(event.target.value)} />
+}
+
+export function PasswordInput({ onChange, ...rest }: Plain<'input'>) {
+  const [visible, setVisible] = useState(false)
   return (
-    <div
-      role="alert"
-      data-slot="field-error"
-      className={cn('text-destructive text-sm font-normal', className)}
-      {...props}
-    >
-      {content}
+    <div className="relative">
+      <input
+        {...useFieldProps()}
+        {...rest}
+        type={visible ? 'text' : 'password'}
+        autoCapitalize="none"
+        spellCheck={false}
+        className={cx(box, 'pr-20')}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <button
+        type="button"
+        aria-pressed={visible}
+        aria-label="Show password"
+        className="absolute inset-y-0 right-0 min-w-16 px-3 text-small font-semibold text-lake"
+        onClick={() => setVisible(!visible)}
+      >
+        {visible ? 'Hide' : 'Show'}
+      </button>
     </div>
   )
 }
 
-export {
-  Field,
-  FieldLabel,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-  FieldContent,
-  FieldTitle,
+/** Keeps the typed text. Read it with readNumber() from lib/format when the form is sent. */
+export function NumberInput({ onChange, unit, whole = false, ...rest }: Plain<'input'> & { unit?: string; whole?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        {...useFieldProps()}
+        autoComplete="off"
+        {...rest}
+        type="text"
+        inputMode={whole ? 'numeric' : 'decimal'}
+        className={cx(box, 'figures max-w-40')}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {unit && <span className="text-ink-soft">{unit}</span>}
+    </div>
+  )
+}
+
+export function Textarea({ onChange, rows = 3, ...rest }: Plain<'textarea'>) {
+  return <textarea {...useFieldProps()} rows={rows} {...rest} className={box} onChange={(event) => onChange(event.target.value)} />
+}
+
+export function Select({ onChange, options, placeholder, ...rest }: Plain<'select'> & { options: { value: string; label: string }[]; placeholder?: string }) {
+  return (
+    <select {...useFieldProps()} {...rest} className={box} onChange={(event) => onChange(event.target.value)}>
+      {placeholder !== undefined && <option value="">{placeholder}</option>}
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+/** The date picker of the phone or computer, with both calendars written below. */
+export function DateInput({ onChange, value, ...rest }: Plain<'input'>) {
+  return (
+    <div>
+      <input {...useFieldProps()} {...rest} type="date" value={value} className={cx(box, 'figures max-w-56')} onChange={(event) => onChange(event.target.value)} />
+      <p className="mt-1 min-h-5 text-small text-ink-soft" aria-live="polite">
+        {isDay(value) && value >= '1900' ? `${formatDay(value)} · ${formatEthiopian(value)}` : ''}
+      </p>
+    </div>
+  )
+}
+
+type TickProps = { label: ReactNode; hint?: ReactNode; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean }
+
+export function Checkbox({ label, hint, checked, onChange, disabled }: TickProps) {
+  const id = useId()
+  return (
+    <div className="flex min-h-11 items-start gap-3 py-2">
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className="mt-0.5 size-5 shrink-0 accent-lake"
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <div>
+        <label htmlFor={id} className="block">
+          {label}
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className="text-small text-ink-soft">
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** For a setting that is saved at once. In a form with a Save button use Checkbox. */
+export function Switch({ label, hint, checked, onChange, disabled }: TickProps) {
+  const id = useId()
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+      <div>
+        <span id={id}>{label}</span>
+        {hint && (
+          <p id={`${id}-hint`} className="text-small text-ink-soft">
+            {hint}
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={id}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        disabled={disabled}
+        className="flex min-h-11 shrink-0 items-center gap-2 text-small font-semibold disabled:opacity-60"
+        onClick={() => onChange(!checked)}
+      >
+        <span aria-hidden className="w-6 text-right">
+          {checked ? 'On' : 'Off'}
+        </span>
+        <span aria-hidden className={cx('flex h-6 w-11 items-center rounded-full border-2 px-0.5', checked ? 'justify-end border-lake bg-lake' : 'border-edge bg-sheet')}>
+          <span className={cx('size-4 rounded-full', checked ? 'bg-white' : 'bg-edge')} />
+        </span>
+      </button>
+    </div>
+  )
 }

@@ -1,125 +1,162 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+@theme {
+  /* Only these colours exist. The Tailwind palette is switched off on purpose. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: #f6f2ea; /* page */
+  --color-sheet: #fffdf9; /* fields, dialogs, tables that need a surface */
+  --color-sand: #ebe4d7; /* hover, quiet fill */
+  --color-line: #d9d1c2; /* hairlines */
+  --color-edge: #827a6b; /* borders of fields and buttons, 3:1 on paper */
+  --color-ink: #1f2b3a;
+  --color-ink-soft: #4b5767; /* second text, 6:1 on paper */
+  --color-lake: #22608f; /* the one accent */
+  --color-lake-deep: #184b72;
+  --color-aqua: #dcecf1; /* soft tint only */
+  --color-aqua-text: #b9dbe6; /* on ink */
+  --color-warn: #7d4a00;
+  --color-warn-tint: #f9ebcc;
+  --color-bad: #a1281d;
+  --color-bad-tint: #f8e4df;
 
-:root {
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.15 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0 0);
-  --primary: oklch(0.55 0.17 145);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.96 0 0);
-  --secondary-foreground: oklch(0.15 0 0);
-  --muted: oklch(0.96 0.01 145);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.92 0.03 145);
-  --accent-foreground: oklch(0.35 0.1 145);
-  --destructive: oklch(0.55 0.22 27);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
-  --ring: oklch(0.55 0.17 145);
-  --chart-1: oklch(0.55 0.17 145);
-  --chart-2: oklch(0.65 0.15 145);
-  --chart-3: oklch(0.45 0.12 145);
-  --chart-4: oklch(0.75 0.1 145);
-  --chart-5: oklch(0.35 0.08 145);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.98 0 0);
-  --sidebar-foreground: oklch(0.15 0 0);
-  --sidebar-primary: oklch(0.55 0.17 145);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.94 0.02 145);
-  --sidebar-accent-foreground: oklch(0.25 0 0);
-  --sidebar-border: oklch(0.9 0 0);
-  --sidebar-ring: oklch(0.55 0.17 145);
-}
+  --font-sans: 'Noto Sans Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
 
-.dark {
-  --background: oklch(0.08 0 0);
-  --foreground: oklch(0.95 0 0);
-  --card: oklch(0.12 0 0);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.12 0 0);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.6 0.17 145);
-  --primary-foreground: oklch(0.08 0 0);
-  --secondary: oklch(0.18 0 0);
-  --secondary-foreground: oklch(0.95 0 0);
-  --muted: oklch(0.18 0 0);
-  --muted-foreground: oklch(0.6 0 0);
-  --accent: oklch(0.2 0.03 145);
-  --accent-foreground: oklch(0.75 0.12 145);
-  --destructive: oklch(0.5 0.2 27);
-  --destructive-foreground: oklch(0.95 0 0);
-  --border: oklch(0.22 0 0);
-  --input: oklch(0.22 0 0);
-  --ring: oklch(0.6 0.17 145);
-  --chart-1: oklch(0.6 0.17 145);
-  --chart-2: oklch(0.7 0.15 145);
-  --chart-3: oklch(0.5 0.12 145);
-  --chart-4: oklch(0.8 0.1 145);
-  --chart-5: oklch(0.4 0.08 145);
-  --sidebar: oklch(0.1 0 0);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.6 0.17 145);
-  --sidebar-primary-foreground: oklch(0.08 0 0);
-  --sidebar-accent: oklch(0.18 0.02 145);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.22 0 0);
-  --sidebar-ring: oklch(0.6 0.17 145);
-}
+  --text-*: initial;
+  --text-label: 0.8125rem; /* 13px: labels only */
+  --text-label--line-height: 1.35;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-section: 1.1875rem;
+  --text-section--line-height: 1.35;
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.2;
+  --text-figure: 2rem;
+  --text-figure--line-height: 1.1;
+  --text-big: 3.75rem;
+  --text-big--line-height: 1;
 
-@theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-*: initial;
+  --radius: 0.375rem;
+  --radius-full: 9999px;
+  --shadow-*: initial;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
   body {
-    @apply bg-background text-foreground;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 650;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-lake);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .on-ink :focus-visible {
+    outline-color: var(--color-aqua-text);
+  }
+  table,
+  .figures {
+    font-variant-numeric: tabular-nums;
+  }
+  dialog::backdrop {
+    background: rgb(31 43 58 / 0.55);
+  }
+  ::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+}
+
+@utility link {
+  color: var(--color-lake);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  &:hover {
+    color: var(--color-lake-deep);
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* On a phone every row of a list table becomes a short block: first column as heading, then label and value. */
+@media (max-width: 47.99rem) {
+  .table-list,
+  .table-list tbody,
+  .table-list tr,
+  .table-list td,
+  .table-list th[scope='row'] {
+    display: block;
+  }
+  .table-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table-list tr {
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .table-list td,
+  .table-list th[scope='row'] {
+    border: 0;
+    padding: 0.125rem 0;
+    text-align: left;
+  }
+  .table-list td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) 1fr;
+    column-gap: 0.75rem;
+    align-items: baseline;
+  }
+  .table-list td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
   }
 }
