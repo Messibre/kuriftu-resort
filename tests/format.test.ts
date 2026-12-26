@@ -64,6 +64,9 @@ describe('audit sentences', () => {
     ['resort_settings.update', { id: 'total_rooms', changed: { confirmed_at: { from: null, to: '2026-12-26T09:00:00Z' } } }, 'confirmed the setting “number of rooms”'],
     ['staffing_rules.update', { name: 'f_and_b', changed: { rate_confirmed_at: { from: null, to: '2026-12-26T09:00:00Z' } } }, 'confirmed the hourly pay for Food and drinks'],
     ['promotions.update', { name: 'Weekday rest', changed: { is_active: { from: true, to: false } } }, 'switched off the promotion “Weekday rest”'],
+    ['staff_schedule.update', { name: 'f_and_b', changed: { date: { from: '2027-01-11', to: '2027-01-12' }, source: { from: 'generated', to: 'manual' } } }, 'changed a food and drinks shift (date from Mon 11 Jan 2027 to Tue 12 Jan 2027)'],
+    ['forecast_overrides.update', { date: '2027-01-26', changed: { is_current: { from: true, to: false } } }, 'stopped using an earlier entry of the expected rooms for 26 Jan'],
+    ['model_versions.delete', { values: { version: 'v2' } }, 'deleted the forecast model “v2”'],
     ['export.downloaded', { name: 'feedback', start_date: '2026-12-01', end_date: '2026-12-26' }, 'downloaded the feedback file for 1 Dec to 26 Dec 2026'],
     ['something.new_thing', {}, 'something: new thing'],
   ])('%s', (action, details, expected) => expect(auditSentence({ action, details })).toBe(expected))

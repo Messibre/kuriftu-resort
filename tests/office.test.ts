@@ -4,6 +4,7 @@ import { notificationLink } from '@/app/(app)/notifications/link'
 import { exportRange, promotionState, timeLeft } from '@/app/(app)/promotions/groups'
 import { freeStaff, isLastOwner } from '@/app/(app)/settings/people/accounts'
 import { departmentKey, numberOf, peopleFor } from '@/app/(app)/settings/rules'
+import { ApiError, fieldErrors } from '@/lib/api/client'
 import type { Promotion, Setting, Staff, UserAccount } from '@/lib/api/types'
 
 const today = '2026-12-26'
@@ -73,6 +74,14 @@ describe('settings', () => {
   it('reads only real numbers', () => {
     const settings = [{ key: 'total_rooms', value: '60' }, { key: 'low_demand_threshold', value: 0 }] as Setting[]
     expect([numberOf(settings, 'total_rooms'), numberOf(settings, 'low_demand_threshold')]).toEqual([null, 0])
+  })
+})
+
+describe('form errors', () => {
+  it('keeps the server message when the page found nothing itself', () => {
+    const error = new ApiError('invalid', 'Please check the marked fields.', 422, { email: 'Not an email.', role: 'Wrong.' })
+    expect(fieldErrors(error, { email: undefined, role: 'Choose a role.' })).toEqual({ email: 'Not an email.', role: 'Choose a role.' })
+    expect(fieldErrors(null)).toEqual({})
   })
 })
 

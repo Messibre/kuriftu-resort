@@ -40,6 +40,8 @@ const TECHNICAL = new Set([
   'id', 'user_id', 'setting_key', 'is_current', 'created_by', 'updated_by', 'approved_by', 'activated_by', 'confirmed_at', 'rate_confirmed_at',
   'hf_repo', 'hf_revision', 'file_path', 'sha256', 'environment',
 ])
+/** The schedule marks a shift as made by hand or not. People do not need that word. */
+const isTechnical = (field: string, value: unknown) => TECHNICAL.has(field) || (field === 'source' && ['generated', 'manual', 'legacy'].includes(String(value)))
 export type AuditDetail = { field: string; from?: unknown; to: unknown }
 
 /** What was there before and after. New and deleted things have only one side. */
@@ -48,7 +50,7 @@ export function auditDetails({ details: raw }: Pick<AuditEntry, 'details'>): Aud
   const rows = Object.keys(object(changed)).length > 0
     ? Object.entries(object(changed)).map(([field, both]) => ({ field, from: object(both).from ?? null, to: object(both).to ?? null }))
     : Object.entries(object(values)).filter(([, value]) => value !== null && value !== '').map(([field, to]) => ({ field, to }))
-  return rows.filter(({ field }) => !TECHNICAL.has(field))
+  return rows.filter(({ field, to }) => !isTechnical(field, to))
 }
 
 /** Who did it. Automatic jobs have no person. */
@@ -106,7 +108,7 @@ export function auditSentence({ action, details: raw }: Pick<AuditEntry, 'action
   const words = THINGS[table]
   if (!words) return action.replaceAll('_', ' ').replaceAll('.', ': ')
   const does = verb === 'insert' ? words.add : verb === 'delete' ? words.remove : verb === 'update' ? words.change : verb
-  const name = text(details.name) ?? text(values.name) ?? text(values.event_name) ?? text(values.title)
+  const name = text(details.name) ?? text(values.name) ?? text(values.event_name) ?? text(values.title) ?? (table === 'model_versions' ? (text(details.id) ?? text(values.version)) : null)
 
   if (verb === 'insert') {
     if (table === 'daily_occupancy' && typeof values.rooms_sold === 'number') {
@@ -129,9 +131,11 @@ export function auditSentence({ action, details: raw }: Pick<AuditEntry, 'action
   const shown = label ?? (name && (['staffing_rules', 'staff_schedule', 'staff_overrides'].includes(table) ? departmentName(name) : name))
   if (label && verb === 'insert' && 'setting_value' in values) return `set the ${label} to ${auditValue(values.setting_value)}`
   const subject = table === 'staff_schedule' && shown ? `a ${shown.toLowerCase()} shift` : join(words.thing, shown && `“${shown}”`)
-  const fields = Object.keys(changed).filter((field) => !TECHNICAL.has(field))
+  const fields = Object.keys(changed).filter((field) => !isTechnical(field, object(changed[field]).to))
   if (verb === 'update' && fields.length === 0) {
     if ('confirmed_at' in changed) return join('confirmed', subject)
+    // A new number for the same day keeps the old one in the database, marked as not current.
+    if (object(changed.is_current).to === false) return join('stopped using an earlier entry of', words.thing, when && `for ${when}`)
     if ('rate_confirmed_at' in changed) return join('confirmed the hourly pay for', shown)
   }
   const onlyField = fields.length === 1 ? fields[0]! : null
