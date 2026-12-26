@@ -37,7 +37,7 @@ export function StaffForm({ person, departments, currency, onClose, onSwitchOff 
   const [shifts, setShifts] = useState(before.shifts.length > 0 ? before.shifts : SHIFT_NAMES)
   const [hours, setHours] = useState(before.maxHours === null ? '' : String(before.maxHours))
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(error), ...problems }
+  const errors: Record<string, string | undefined> = fieldErrors(error, problems)
 
   const save = () => {
     const rate = readNumber(pay, { label: 'the pay', min: 0, max: 10_000_000, required: false })

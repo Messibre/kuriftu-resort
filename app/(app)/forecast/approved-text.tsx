@@ -1,20 +1,12 @@
 'use client'
-import { useMemo } from 'react'
 import { StatusText } from '@/components/ui/labels'
-import { useAuditLog } from '@/lib/api/audit'
 import type { PriceRow } from '@/lib/api/types'
 import { formatTimestamp } from '@/lib/dates'
 import { money } from '@/lib/format'
-import { priceState, suggestionsAtApproval } from './prices'
+import { priceState } from './prices'
 
-/** The newest 200 approvals. For older ones the page says only that the numbers differ. */
-export function useSuggestionsAtApproval() {
-  const entries = useAuditLog({ action: 'pricing_approvals', limit: 200 }).data?.entries
-  return useMemo(() => suggestionsAtApproval(entries ?? []), [entries])
-}
-
-export function ApprovedText({ row, currency, before, full = false }: { row: PriceRow; currency: string; before: number | undefined; full?: boolean }) {
-  const state = priceState(row, before)
+export function ApprovedText({ row, currency, full = false }: { row: PriceRow; currency: string; full?: boolean }) {
+  const state = priceState(row)
   if (!row.approved) return <StatusText status="neutral">Not approved yet</StatusText>
   const { price, by, at, note } = row.approved
   return (

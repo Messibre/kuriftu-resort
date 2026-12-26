@@ -11,10 +11,9 @@ import { ExportMenu, RangePicker } from '@/components/ui/range'
 import { RangeChart } from '@/components/ui/range-chart'
 import { QueryView } from '@/components/ui/states'
 import { Table } from '@/components/ui/table'
-import { useForecast } from '@/lib/api/forecast'
 import { useRevenue } from '@/lib/api/revenue'
 import type { DateRange, Revenue, RevenueDay } from '@/lib/api/types'
-import { daysBetween, formatDay, formatEthiopian, formatRange } from '@/lib/dates'
+import { formatDay, formatEthiopian, formatRange } from '@/lib/dates'
 import { count, money, number, percent, rooms } from '@/lib/format'
 import { useAddress } from '@/lib/use-address'
 import { EditRooms, MissingRooms } from './enter-rooms'
@@ -62,9 +61,6 @@ export function RevenueView({ today, isOwner }: { today: string; isOwner: boolea
 function Results({ data, isOwner }: { data: Revenue; isOwner: boolean }) {
   const range = { start_date: data.start_date, end_date: data.end_date }
   const [editing, setEditing] = useState<string | null>(null)
-  // The revenue answer does not say which rooms a manager set, but the forecast does.
-  const forecast = useForecast(Math.max(1, Math.min(365, daysBetween(data.today, data.end_date) + 1)))
-  const byManager: ReadonlySet<string> = new Set(forecast.data?.days.filter((day) => day.source === 'manager').map((day) => day.date))
   return (
     <>
       {data.missing.length > 0 && <div className="mb-8"><SetupNotice missing={data.missing} canFix={isOwner} /></div>}
@@ -75,10 +71,10 @@ function Results({ data, isOwner }: { data: Revenue; isOwner: boolean }) {
           currency={data.currency}
         />
       )}
-      <Totals data={data} byManager={byManager} />
-      <Chart key={`${data.start_date} ${data.end_date}`} data={data} byManager={byManager} />
+      <Totals data={data} />
+      <Chart key={`${data.start_date} ${data.end_date}`} data={data} />
       <Section title="Day by day" note={formatRange(data.start_date, data.end_date)}>
-        <DayTable key={`${data.start_date} ${data.end_date}`} data={data} byManager={byManager} onEdit={setEditing} />
+        <DayTable key={`${data.start_date} ${data.end_date}`} data={data} onEdit={setEditing} />
       </Section>
       <Section title="Was the forecast right?" note="Compares real rooms with the forecast that was saved before each day.">
         <Accuracy data={data} />
@@ -91,11 +87,11 @@ function Results({ data, isOwner }: { data: Revenue; isOwner: boolean }) {
   )
 }
 
-type Shared = { data: Revenue; byManager: ReadonlySet<string> }
-const sourceOf = (day: RevenueDay, byManager: ReadonlySet<string>) => (day.kind === 'actual' ? 'actual' : byManager.has(day.date) ? 'manager' : 'forecast')
+type Shared = { data: Revenue }
+const sourceOf = (day: RevenueDay) => (day.kind === 'actual' ? 'actual' : day.set_by_manager ? 'manager' : 'forecast')
 
-function Totals({ data: { actual, forecast, labour, currency, days, start_date, end_date }, byManager }: Shared) {
-  const manual = days.filter((day) => sourceOf(day, byManager) === 'manager').length
+function Totals({ data: { actual, forecast, labour, currency, days, start_date, end_date } }: Shared) {
+  const manual = days.filter((day) => sourceOf(day) === 'manager').length
   const reach = (kind: RevenueDay['kind']) => {
     const dates = days.filter((day) => day.kind === kind).map((day) => day.date)
     return dates.length ? `${count(dates.length, 'day')}, ${formatRange(dates[0]!, dates.at(-1)!)}` : null
@@ -168,7 +164,7 @@ const Facts = ({ items }: { items: [string, string][] }) => (
   </dl>
 )
 
-function Chart({ data, byManager }: Shared) {
+function Chart({ data }: Shared) {
   const [what, setWhat] = useState<'revenue' | 'rooms'>('revenue')
   const isRevenue = what === 'revenue'
   return (
@@ -186,7 +182,7 @@ function Chart({ data, byManager }: Shared) {
           points={data.days.map((day) => ({
             date: day.date,
             value: isRevenue ? day.revenue : day.rooms,
-            source: sourceOf(day, byManager),
+            source: sourceOf(day),
             note: !isRevenue && day.kind === 'actual' && day.forecast_before !== null ? `Forecast before that day: ${rooms(day.forecast_before)}` : undefined,
           }))}
         />
@@ -197,7 +193,7 @@ function Chart({ data, byManager }: Shared) {
 
 const STEP = 31
 
-function DayTable({ data, byManager, onEdit }: Shared & { onEdit: (date: string) => void }) {
+function DayTable({ data, onEdit }: Shared & { onEdit: (date: string) => void }) {
   const [shown, setShown] = useState(STEP)
   const { currency, days, today } = data
   return (
@@ -208,7 +204,7 @@ function DayTable({ data, byManager, onEdit }: Shared & { onEdit: (date: string)
         rowKey={(day) => day.date}
         columns={[
           { key: 'date', header: 'Day', render: (day) => <>{formatDay(day.date, 'day')}<span className="block text-small font-normal text-ink-soft">{formatEthiopian(day.date, false)}</span></> },
-          { key: 'kind', header: 'Source', render: (day) => (day.kind === 'none' ? <span className="text-ink-soft">Nothing entered</span> : <SourceLabel source={sourceOf(day, byManager)} />) },
+          { key: 'kind', header: 'Source', render: (day) => (day.kind === 'none' ? <span className="text-ink-soft">Nothing entered</span> : <SourceLabel source={sourceOf(day)} />) },
           { key: 'rooms', header: 'Rooms', align: 'right', render: (day) => <>{rooms(day.rooms)}{day.occupancy_pct !== null && <span className="text-small text-ink-soft md:block"> {percent(day.occupancy_pct)}</span>}</> },
           { key: 'rate', header: 'Average rate', align: 'right', render: (day) => money(day.average_rate, currency, day.kind === 'forecast' ? 'Not approved' : day.kind === 'actual' ? 'Not entered' : 'No data') },
           { key: 'revenue', header: 'Revenue', align: 'right', render: (day) => <span className="font-semibold">{money(day.revenue, currency, 'Not known')}</span> },

@@ -8,6 +8,8 @@ export const usePriceRules = () => useRead<{ rules: PriceRule[] }>('pricing-rule
 
 export const useApprovePrice = () =>
   useChange((input: ApprovePriceInput) => api.post<Ok>('/pricing/approve', input), ['pricing', 'revenue'])
+export const useWithdrawPrice = () =>
+  useChange((row: { date: string; room_type: string }) => api.delete<Ok>(`/pricing/approve/${row.date}/${encodeURIComponent(row.room_type)}`), ['pricing', 'revenue'])
 export const useSavePriceRule = () =>
   useChange((rule: PriceRule) => api.put<Ok>('/pricing/rules', rule), ['pricing-rules', 'pricing', 'revenue'])
 export const useDeletePriceRule = () =>

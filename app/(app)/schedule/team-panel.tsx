@@ -7,7 +7,7 @@ import { SourceLabel } from '@/components/ui/labels'
 import { Notice } from '@/components/ui/notice'
 import { useToast } from '@/components/ui/toast'
 import { errorMessage, fieldErrors } from '@/lib/api/client'
-import { useSetStaffCount } from '@/lib/api/schedule'
+import { useClearStaffCount, useSetStaffCount } from '@/lib/api/schedule'
 import type { Schedule, StaffingDay } from '@/lib/api/types'
 import { formatDay, formatEthiopian } from '@/lib/dates'
 import { count, departmentName, readNumber, rooms } from '@/lib/format'
@@ -85,25 +85,26 @@ export function TeamPanel({ data, staffing, date, department, reasons, isPast, o
 type TeamSizeProps = { date: string; department: string; approved: number | null; recommended: number | null; onDone: () => void }
 function TeamSize({ date, department, approved, recommended, onDone }: TeamSizeProps) {
   const set = useSetStaffCount()
+  const clear = useClearStaffCount()
   const done = useToast()
   const [size, setSize] = useState(approved === null ? '' : String(approved))
   const [reason, setReason] = useState('')
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(set.error), ...problems }
+  const errors: Record<string, string | undefined> = fieldErrors(set.error, problems)
   const name = departmentName(department)
 
-  const send = (approved_count: number, why: string) =>
-    set.mutate({ date, department, approved_count, reason: why }, {
-      onSuccess: () => {
-        done(`${name} on ${formatDay(date, 'day')} needs ${people(approved_count)} now.`)
-        onDone()
-      },
-    })
+  const finish = (needed: number) => {
+    done(`${name} on ${formatDay(date, 'day')} needs ${people(needed)} now.`)
+    onDone()
+  }
   const save = () => {
     const number = readNumber(size, { label: 'the number of people', min: 0, max: 500, whole: true })
     const missingReason = reason.trim() ? undefined : 'Write why. Others see this later.'
     setProblems({ approved_count: number.error, reason: missingReason })
-    if (number.value !== null && !missingReason) send(number.value, reason)
+    if (number.value !== null && !missingReason) {
+      const needed = number.value
+      set.mutate({ date, department, approved_count: needed, reason }, { onSuccess: () => finish(needed) })
+    }
   }
 
   return (
@@ -118,10 +119,13 @@ function TeamSize({ date, department, approved, recommended, onDone }: TeamSizeP
       {(errors.department ?? errors.date) && <Notice tone="error">{errors.department ?? errors.date}</Notice>}
       {set.isError && <Notice tone="error" title="Not saved">{errorMessage(set.error)}</Notice>}
       <Button variant="primary" busy={set.isPending} onClick={save}>Save the number</Button>
-      {approved !== null && recommended !== null && approved !== recommended && (
+      {approved !== null && recommended !== null && (
         <div>
-          <Button busy={set.isPending} onClick={() => send(recommended, 'Back to the forecast number.')}>Go back to {people(recommended)}, the forecast number</Button>
-          <p className="mt-1 text-small text-ink-soft">The number then stays at {recommended}, also when the forecast changes later.</p>
+          <Button busy={clear.isPending} onClick={() => clear.mutate({ date, department }, { onSuccess: () => finish(recommended) })}>
+            Go back to the forecast number, {people(recommended)}
+          </Button>
+          <p className="mt-1 text-small text-ink-soft">The number then follows the forecast again.</p>
+          {clear.isError && <Notice tone="error" title="Not changed">{errorMessage(clear.error)}</Notice>}
         </div>
       )}
     </section>

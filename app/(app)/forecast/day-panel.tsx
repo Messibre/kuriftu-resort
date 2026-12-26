@@ -10,13 +10,13 @@ import { QueryView } from '@/components/ui/states'
 import { useToast } from '@/components/ui/toast'
 import { errorMessage, fieldErrors } from '@/lib/api/client'
 import { useForecast, useRemoveSetRooms, useSetRooms } from '@/lib/api/forecast'
-import { useApprovePrice, usePricing } from '@/lib/api/pricing'
+import { useApprovePrice, usePricing, useWithdrawPrice } from '@/lib/api/pricing'
 import type { Forecast, ForecastDay, PriceRow } from '@/lib/api/types'
 import { addDays, formatDay, formatEthiopian, formatTimestamp } from '@/lib/dates'
 import { DEMAND_NAMES, money, percent, readNumber, rooms } from '@/lib/format'
-import { ApprovedText, useSuggestionsAtApproval } from './approved-text'
+import { ApprovedText } from './approved-text'
 import { MissingSetup } from './missing-setup'
-import { plainWords, priceKey, priceProblem, priceState } from './prices'
+import { plainWords, priceProblem, priceState } from './prices'
 import { dayNotes } from './rooms-tab'
 
 type Props = { date: string; today: string; days: number; isOwner: boolean; onMove: (date: string) => void; onClose: () => void }
@@ -130,7 +130,7 @@ function RoomsForm({ day, totalRooms, onClose }: { day: ForecastDay; totalRooms:
   const [number, setNumber] = useState(day.override ? String(day.override.rooms) : '')
   const [reason, setReason] = useState(day.override?.reason ?? '')
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors = { ...fieldErrors(save.error), ...problems }
+  const errors = fieldErrors(save.error, problems)
   return (
     <form
       noValidate
@@ -164,7 +164,6 @@ function RoomsForm({ day, totalRooms, onClose }: { day: ForecastDay; totalRooms:
 }
 
 function Prices({ rows, currency }: { rows: PriceRow[]; currency: string }) {
-  const before = useSuggestionsAtApproval()
   const reasons = [...new Set(rows.flatMap((row) => row.reasons))]
   return (
     <>
@@ -173,19 +172,20 @@ function Prices({ rows, currency }: { rows: PriceRow[]; currency: string }) {
         {reasons.map((reason) => <li key={reason}>{plainWords(reason)}</li>)}
       </ul>
       <p className="mt-2 text-small text-ink-soft">An approved price is kept here. You must also change it in your booking system.</p>
-      {rows.map((row) => <Price key={row.room_type} row={row} currency={currency} before={before.get(priceKey(row))} />)}
+      {rows.map((row) => <Price key={row.room_type} row={row} currency={currency} />)}
     </>
   )
 }
 
-function Price({ row, currency, before }: { row: PriceRow; currency: string; before: number | undefined }) {
+function Price({ row, currency }: { row: PriceRow; currency: string }) {
   const [editing, setEditing] = useState(false)
   const approve = useApprovePrice()
+  const withdraw = useWithdrawPrice()
   const done = useToast()
   const suggestion = row.suggested_price
   const same = row.approved?.price === suggestion
   const title = useRef<HTMLHeadingElement>(null)
-  const mustCheck = priceState(row, before).kind === 'check'
+  const mustCheck = priceState(row).kind === 'check'
   const send = (price: number, note?: string) =>
     approve.mutate({ date: row.date, room_type: row.room_type, approved_price: price, note }, { onSuccess: () => saved(price) })
   const saved = (price: number) => {
@@ -206,7 +206,7 @@ function Price({ row, currency, before }: { row: PriceRow; currency: string; bef
           </p>
         </>
       )}
-      {row.approved && <div className="mt-2"><ApprovedText row={row} currency={currency} before={before} full /></div>}
+      {row.approved && <div className="mt-2"><ApprovedText row={row} currency={currency} full /></div>}
       {editing ? (
         <PriceForm row={row} currency={currency} onClose={() => setEditing(false)} onSaved={saved} />
       ) : (
@@ -219,8 +219,18 @@ function Price({ row, currency, before }: { row: PriceRow; currency: string; bef
             )}
             {mustCheck && row.approved && <Button disabled={approve.isPending} onClick={() => row.approved && send(row.approved.price, row.approved.note ?? undefined)}>Keep {money(row.approved.price, currency)}</Button>}
             <Button onClick={() => { approve.reset(); setEditing(true) }}>{row.approved ? 'Change the price' : 'Set another price'}</Button>
+            {row.approved && (
+              <Button
+                variant="quiet"
+                busy={withdraw.isPending}
+                onClick={() => withdraw.mutate(row, { onSuccess: () => { title.current?.focus(); done(`${row.room_type}: no approved price for ${formatDay(row.date, 'day')} now.`) } })}
+              >
+                Withdraw the approval
+              </Button>
+            )}
           </div>
           {approve.isError && <div className="mt-3"><Notice tone="error" title="Not approved">{priceProblem(approve.error)}</Notice></div>}
+          {withdraw.isError && <div className="mt-3"><Notice tone="error" title="Not withdrawn">{priceProblem(withdraw.error)}</Notice></div>}
         </>
       )}
     </div>
@@ -232,7 +242,7 @@ function PriceForm({ row, currency, onClose, onSaved }: { row: PriceRow; currenc
   const [price, setPrice] = useState(row.approved ? String(row.approved.price) : '')
   const [note, setNote] = useState(row.approved?.note ?? '')
   const [problem, setProblem] = useState<string>()
-  const errors: Record<string, string | undefined> = { ...fieldErrors(approve.error), ...(problem ? { approved_price: problem } : {}) }
+  const errors: Record<string, string | undefined> = fieldErrors(approve.error, { approved_price: problem })
   return (
     <form
       noValidate

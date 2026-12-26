@@ -73,7 +73,7 @@ function RuleForm({ rule, names, currency, onClose }: { rule: PriceRule | null; 
   const [percents, setPercents] = useState(() => Object.fromEntries(PARTS.map(({ key, start }) => [key, rule ? asPercent(rule[key]) : start])) as Percents)
   const [active, setActive] = useState(rule?.is_active ?? true)
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(save.error), ...problems }
+  const errors: Record<string, string | undefined> = fieldErrors(save.error, problems)
   const basePrice = readNumber(base, { label: 'the base price', min: 1, max: 10_000_000 })
   const read = (key: keyof Percents) => readNumber(percents[key], { label: 'a percentage', min: 10, max: 1000 })
 

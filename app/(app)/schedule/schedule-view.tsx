@@ -101,10 +101,9 @@ function Week({ data, today, currency, isOwner, ready, reload }: WeekProps) {
   const remove = useDeleteShift()
 
   const [open, setOpen] = useState<Open | null>(null)
-  // The server gives reasons and warnings only in the answer to a change, so they are kept while the page is open.
+  // The server gives the reasons only in the answer to a new draft, so they are kept while the page is open.
   const [unfilled, setUnfilled] = useState<GenerateResult['unfilled']>([])
   const [published, setPublished] = useState<{ week: string; result: PublishResult } | null>(null)
-  const [warnings, setWarnings] = useState<Record<number, string[]>>({})
   const [moving, setMoving] = useState<{ shift: Shift; to: Place } | null>(null)
   const close = () => setOpen(null)
 
@@ -130,8 +129,7 @@ function Week({ data, today, currency, isOwner, ready, reload }: WeekProps) {
   const shown = moving ? { ...data, shifts: data.shifts.map((shift) => (shift.id === moving.shift.id ? { ...shift, ...moving.to } : shift)) } : data
 
   const onSaved = ({ shift, warnings: found }: ShiftResult, before: Shift | null, text: string) => {
-    client.setQueriesData<Schedule>({ queryKey: ['schedule'] }, (old) => old && withShift(old, shift))
-    setWarnings((old) => ({ ...old, [shift.id]: found }))
+    client.setQueriesData<Schedule>({ queryKey: ['schedule'] }, (old) => old && withShift(old, { ...shift, warnings: found }))
     move.reset()
     remove.reset()
     if (found.length > 0) setOpen({ kind: 'check', shift, before, warnings: found })
@@ -172,8 +170,7 @@ function Week({ data, today, currency, isOwner, ready, reload }: WeekProps) {
     const { id, staff_id, date, shift_start, shift_end, department } = before
     move.mutate({ id, staff_id, date, shift_start, shift_end, department }, {
       onSuccess: (result) => {
-        client.setQueriesData<Schedule>({ queryKey: ['schedule'] }, (old) => old && withShift(old, result.shift))
-        setWarnings((old) => ({ ...old, [id]: result.warnings }))
+        client.setQueriesData<Schedule>({ queryKey: ['schedule'] }, (old) => old && withShift(old, { ...result.shift, warnings: result.warnings }))
         close()
         done(`Changed back: ${shiftTitle(result.shift)}.`)
       },
@@ -186,7 +183,7 @@ function Week({ data, today, currency, isOwner, ready, reload }: WeekProps) {
   }
 
   const board = {
-    data: shown, today, staffing, holidays, warnings, savingId: moving?.shift.id ?? null,
+    data: shown, today, staffing, holidays, savingId: moving?.shift.id ?? null,
     onOpen: (shift: Shift) => { if (!moving) setOpen({ kind: 'shift', start: shift }) },
     onAdd: (place: NewShift) => setOpen({ kind: 'shift', start: place }),
     onTeam: (date: string, department: string) => setOpen({ kind: 'team', date, department }),
@@ -261,7 +258,7 @@ function Week({ data, today, currency, isOwner, ready, reload }: WeekProps) {
         <ShiftForm
           data={data}
           start={open.start}
-          warnings={'id' in open.start ? warnings[open.start.id] : undefined}
+          warnings={'id' in open.start ? open.start.warnings : undefined}
           onUnsure={() => void reload()}
           onClose={close}
           onDelete={() => { remove.reset(); if ('id' in open.start) setOpen({ kind: 'delete', shift: open.start }) }}

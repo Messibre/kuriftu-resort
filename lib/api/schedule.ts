@@ -16,5 +16,7 @@ export const useAddShift = () => useChange((input: ShiftInput) => api.post<Shift
 export const useUpdateShift = () =>
   useChange(({ id, ...input }: Partial<ShiftInput> & { id: number }) => api.put<ShiftResult>(`/schedule/shifts/${id}`, input), ['schedule', 'my-shifts', 'revenue'])
 export const useDeleteShift = () => useChange((id: number) => api.delete<unknown>(`/schedule/shifts/${id}`), ['schedule', 'my-shifts', 'revenue'])
+export const useClearStaffCount = () =>
+  useChange(({ date, department }: { date: string; department: string }) => api.delete<Ok>(`/staffing/override/${date}/${encodeURIComponent(department)}`), ['staffing', 'schedule', 'revenue'])
 export const useSetStaffCount = () =>
   useChange((input: StaffingOverrideInput) => api.post<Ok>('/staffing/override', input), ['staffing', 'schedule', 'revenue'])

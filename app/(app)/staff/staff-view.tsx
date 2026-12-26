@@ -106,7 +106,7 @@ export function StaffView({ currency, isOwner }: { currency: string; isOwner: bo
           busy={off.isPending}
           error={off.error}
           onClose={() => setLeaving(null)}
-          onConfirm={() => off.mutate(leaving.staff_id, { onSuccess: () => { setLeaving(null); done(`${leaving.name} is switched off.`) } })}
+          onConfirm={() => off.mutate(leaving.staff_id, { onSuccess: ({ future_shifts }) => { setLeaving(null); done(`${leaving.name} is switched off.${future_shifts > 0 ? ` ${count(future_shifts, 'shift needs', 'shifts need')} somebody else.` : ''}`) } })}
         >
           <p>New drafts do not use {leaving.name} any more. Nothing is deleted, and you can switch them on again.</p>
           <p className="mt-2">Shifts that are already in the schedule stay there. <Link href="/schedule" prefetch={false} className="link">Check the schedule</Link> and give them to other people.</p>

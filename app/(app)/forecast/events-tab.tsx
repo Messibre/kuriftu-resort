@@ -111,7 +111,7 @@ function EventForm({ event, onClose }: { event: ResortEvent | null; onClose: () 
   const [impact, setImpact] = useState<string>(event?.expected_impact ?? '')
   const [description, setDescription] = useState(event?.description ?? '')
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors = { ...fieldErrors(save.error), ...problems }
+  const errors = fieldErrors(save.error, problems)
 
   const submit = () => {
     const wrong = { date: isDay(date) ? undefined : 'Choose a day.', event_name: name.trim() ? undefined : 'Type a name.' }

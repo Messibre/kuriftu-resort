@@ -36,11 +36,9 @@ export function byWeek(shifts: MyShift[], today: string) {
 export const shiftNews = (notifications: Notification[]) =>
   notifications.filter((item) => !item.is_read && item.type === 'schedule_published' && item.related_url === '/my-shifts')
 
-/**
- * The API sends no "changed" mark, but its message names the day. A new shift was published in the same moment as its message.
- */
+/** Shown until the message about it is read. A new shift was published in the same moment as its message. */
 export function newsMark(shift: MyShift, news: Notification[]): 'New' | 'Changed' | null {
-  if (news.some((item) => item.title === 'A shift changed' && item.message.includes(shift.date))) return 'Changed'
+  if (shift.changed_at && news.some((item) => item.title === 'A shift changed')) return 'Changed'
   const published = shift.published_at ? Date.parse(shift.published_at) : null
   if (published !== null && news.some((item) => item.title === 'New shifts' && Math.abs(Date.parse(item.created_at) - published) < 60_000)) return 'New'
   return null

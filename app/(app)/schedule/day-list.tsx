@@ -11,7 +11,7 @@ import type { BoardProps } from './week-grid'
 type DayListProps = BoardProps & { day: string; onDay: (day: string) => void; gaps: Gap[] }
 
 /** One day at a time, for a phone. */
-export function DayList({ data, today, staffing, holidays, warnings, savingId, onOpen, onAdd, onTeam, day, onDay, gaps }: DayListProps) {
+export function DayList({ data, today, staffing, holidays, savingId, onOpen, onAdd, onTeam, day, onDay, gaps }: DayListProps) {
   const days = daysInRange(data.start_date, data.end_date)
   const groups = teams(data)
   const home = new Map(groups.flatMap((group) => group.people.map((person) => [person.staff_id, group.department])))
@@ -85,7 +85,7 @@ export function DayList({ data, today, staffing, holidays, warnings, savingId, o
                       <span className="block font-semibold">{shift.staff_name}</span>
                       <OtherDepartment shift={shift} home={home.get(shift.staff_id) ?? ''} />
                     </span>
-                    <RuleMark warnings={warnings[shift.id]} />
+                    <RuleMark warnings={shift.warnings} />
                     <span className="shrink-0 text-right">
                       <ShiftTimes shift={shift} />
                       <span className="block text-label font-normal">{statusName(shift)}</span>

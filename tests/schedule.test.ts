@@ -6,7 +6,7 @@ import type { MyShift, Notification, Schedule, Shift, Staff } from '@/lib/api/ty
 import { endDay, readAvailability, shiftHours, shiftNameOf, weekdayKey } from '@/lib/shifts'
 
 const shift = (more: Partial<Shift>): Shift => ({
-  id: 1, staff_id: 1, staff_name: 'Hana', department: 'front_desk', date: '2027-01-13', shift_start: '08:00', shift_end: '16:00', status: 'draft', source: 'generated', ...more,
+  id: 1, staff_id: 1, staff_name: 'Hana', department: 'front_desk', date: '2027-01-13', shift_start: '08:00', shift_end: '16:00', status: 'draft', source: 'generated', staff_active: true, ...more,
 })
 const week = (more: Partial<Schedule>): Schedule => ({
   start_date: '2027-01-11', end_date: '2027-01-17', missing: [], shifts: [], staff: [], coverage: [], draft_count: 0, published_count: 0, email: { enabled: false, message: '' }, ...more,
@@ -64,7 +64,7 @@ describe('schedule week', () => {
 })
 
 describe('my shifts', () => {
-  const mine = (id: number, date: string, shift_start: string, shift_end: string, published_at: string | null = null): MyShift => ({ id, date, shift_start, shift_end, published_at, department: 'front_desk' })
+  const mine = (id: number, date: string, shift_start: string, shift_end: string, published_at: string | null = null, changed_at: string | null = null): MyShift => ({ id, date, shift_start, shift_end, published_at, changed_at, department: 'front_desk' })
   const all = [mine(3, '2027-01-15', '08:00', '16:00'), mine(1, '2027-01-12', '08:00', '16:00'), mine(2, '2027-01-13', '22:00', '06:00')]
 
   it('uses the clock of the resort', () => expect(resortMinute(Date.parse('2027-01-13T21:30:00Z'))).toBe('2027-01-14T00:30'))
@@ -88,7 +88,7 @@ describe('my shifts', () => {
   it('marks new and changed shifts from the unread messages', () => {
     const note = (title: string, message: string): Notification => ({ id: 1, type: 'schedule_published', title, message, related_url: '/my-shifts', is_read: false, created_at: '2026-12-26T10:00:01Z' })
     const news = [note('New shifts', 'Your shifts from 2027-01-11 to 2027-01-17 are ready.'), note('A shift changed', 'Your shifts around 2027-01-13 changed. Please check them.')]
-    expect(newsMark(mine(1, '2027-01-13', '', '', '2026-12-26T10:00:00Z'), news)).toBe('Changed')
+    expect(newsMark(mine(1, '2027-01-13', '', '', '2026-12-20T10:00:00Z', '2026-12-26T10:00:00Z'), news)).toBe('Changed')
     expect(newsMark(mine(2, '2027-01-14', '', '', '2026-12-26T10:00:00Z'), news)).toBe('New')
     expect(newsMark(mine(3, '2027-01-14', '', '', '2026-12-20T10:00:00Z'), news)).toBe(null)
   })

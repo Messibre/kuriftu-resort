@@ -20,7 +20,7 @@ export const fieldName = (key: string) => FIELD_NAMES[key] ?? key.replaceAll('_'
 
 const SETTING_NAMES: Record<string, string> = {
   total_rooms: 'number of rooms', default_currency: 'currency', peak_demand_threshold: 'busy day limit',
-  low_demand_threshold: 'quiet day limit', weekend_days: 'weekend days', forecast_horizon_days: 'forecast length',
+  low_demand_threshold: 'quiet day limit', weekend_days: 'weekend days',
 }
 
 /** One value from the log in plain words. */

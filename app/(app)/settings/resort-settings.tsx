@@ -67,13 +67,6 @@ const ROWS: Row[] = [
     until: STANDARD,
     warning: 'This changes only the name of the currency. Prices, rates and pay keep the same numbers. Nothing is converted.',
   },
-  {
-    title: 'Days to forecast',
-    keys: ['forecast_horizon_days'],
-    show: (settings) => { const days = numberOf(settings, 'forecast_horizon_days'); return days === null ? 'Not set' : count(days, 'day') },
-    effect: 'Meant for how many days the forecast page shows first. That page does not read it yet: you choose the days there.',
-    until: 'It changes nothing today.',
-  },
 ]
 
 export function ResortSettings() {
@@ -128,7 +121,6 @@ const NUMBERS: Partial<Record<SettingKey, NumberRules & { field: string; unit: s
   total_rooms: { field: 'Rooms you can sell each night', label: 'the number of rooms', unit: 'rooms', min: 1, max: 5000, whole: true, hint: 'Count only rooms that guests can book.' },
   peak_demand_threshold: { field: 'Busy from', label: 'the busy limit', unit: '% of the rooms', min: 1, max: 100, whole: true },
   low_demand_threshold: { field: 'Quiet below', label: 'the quiet limit', unit: '% of the rooms', min: 0, max: 99, whole: true },
-  forecast_horizon_days: { field: 'Days to forecast', label: 'the number of days', unit: 'days', min: 7, max: 365, whole: true },
 }
 
 function SettingForm({ row, settings, onClose }: { row: Row; settings: Setting[]; onClose: () => void }) {

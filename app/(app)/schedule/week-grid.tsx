@@ -14,7 +14,6 @@ export type BoardProps = {
   today: string
   staffing: Map<string, StaffingDay>
   holidays: Map<string, string>
-  warnings: Record<number, string[]>
   /** The shift that is being moved right now. */
   savingId: number | null
   onOpen: (shift: Shift) => void
@@ -34,7 +33,7 @@ function moveFocus(event: KeyboardEvent<HTMLTableElement>) {
 }
 
 export function WeekGrid({ onDrop, ...props }: BoardProps & { onDrop: (shift: Shift, place: Place) => void }) {
-  const { data, today, staffing, holidays, warnings, savingId, onOpen, onAdd, onTeam } = props
+  const { data, today, staffing, holidays, savingId, onOpen, onAdd, onTeam } = props
   const days = daysInRange(data.start_date, data.end_date)
   const [active, setActive] = useState('0:0')
   const [dragged, setDragged] = useState<Shift | null>(null)
@@ -100,7 +99,7 @@ export function WeekGrid({ onDrop, ...props }: BoardProps & { onDrop: (shift: Sh
               <OtherDepartment shift={shift} home={person.department} />
               {shift.id === savingId && <span className="block text-label">Moving…</span>}
             </span>
-            <RuleMark warnings={warnings[shift.id]} />
+            <RuleMark warnings={shift.warnings} />
           </div>
         ))}
         {shifts.length === 0 && person.active && (

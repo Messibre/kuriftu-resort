@@ -12,7 +12,7 @@ import type { PriceRow, Pricing } from '@/lib/api/types'
 import { addDays, formatDay, formatEthiopian, formatRange } from '@/lib/dates'
 import { DEMAND_NAMES, count, money, percent } from '@/lib/format'
 import { ApproveMany } from './approve-many'
-import { ApprovedText, useSuggestionsAtApproval } from './approved-text'
+import { ApprovedText } from './approved-text'
 import { MissingSetup } from './missing-setup'
 import { byDay, plainWords, priceKey, priceProblem, priceState } from './prices'
 
@@ -42,12 +42,11 @@ export function PricesTab({ days, lengthControl, isOwner, onOpenDay }: Props) {
 type Show = 'waiting' | 'check' | 'all'
 
 function PriceList({ data, days, onOpenDay }: { data: Pricing; days: number; onOpenDay: (date: string) => void }) {
-  const before = useSuggestionsAtApproval()
   const [show, setShow] = useState<Show>('all')
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
   const [approving, setApproving] = useState<PriceRow[] | null>(null)
 
-  const kind = (row: PriceRow) => priceState(row, before.get(priceKey(row))).kind
+  const kind = (row: PriceRow) => priceState(row).kind
   const waiting = data.rows.filter((row) => kind(row) === 'waiting')
   const check = data.rows.filter((row) => kind(row) === 'check')
   const rows = { waiting, check, all: data.rows }[show]
@@ -110,7 +109,7 @@ function PriceList({ data, days, onOpenDay }: { data: Pricing; days: number; onO
                     key={row.room_type}
                     row={row}
                     currency={data.currency}
-                    before={before.get(priceKey(row))}
+                   
                     chosen={canChoose(row) ? chosen.has(priceKey(row)) : null}
                     onChoose={(on) => choose([row], on)}
                   />
@@ -144,12 +143,11 @@ function PriceList({ data, days, onOpenDay }: { data: Pricing; days: number; onO
 type LineProps = {
   row: PriceRow
   currency: string
-  before: number | undefined
   /** null: there is nothing to approve in this row */
   chosen: boolean | null
   onChoose: (on: boolean) => void
 }
-function PriceLine({ row, currency, before, chosen, onChoose }: LineProps) {
+function PriceLine({ row, currency, chosen, onChoose }: LineProps) {
   const approve = useApprovePrice()
   const done = useToast()
   const price = row.suggested_price
@@ -179,7 +177,7 @@ function PriceLine({ row, currency, before, chosen, onChoose }: LineProps) {
           </p>
         )}
         <div className="py-2 max-sm:order-last max-sm:col-span-2 max-sm:pl-8 max-sm:pt-0 sm:col-start-3">
-          <ApprovedText row={row} currency={currency} before={before} />
+          <ApprovedText row={row} currency={currency} />
         </div>
         <div className="flex justify-end pt-0.5 max-sm:col-start-2 max-sm:row-start-1 sm:col-start-4">
           {chosen !== null && price !== null && (

@@ -31,7 +31,7 @@ function useRoomsForm(date: string, totalRooms: number | null, first?: RevenueDa
       onSuccess: () => { done(`${rooms(roomsSold.value)} saved for ${formatDay(date, 'day')}.`); onSaved() },
     })
   }
-  const errors: Record<string, string | undefined> = { ...fieldErrors(save.error), ...problems }
+  const errors: Record<string, string | undefined> = fieldErrors(save.error, problems)
   return { sold, setSold, rate, setRate, errors, save, submit }
 }
 

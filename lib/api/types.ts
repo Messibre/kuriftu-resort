@@ -44,7 +44,7 @@ export type OverrideInput = { date: Day; rooms: number; reason: string }
 export type PriceRow = {
   date: Day; weekday: string; occupancy_pct: number | null; demand: Demand | null; room_type: string
   suggested_price: number | null; reasons: string[]; steps: { label: string; multiplier: number }[]; base_rate: number
-  approved: { price: number; note: string | null; by: string | null; at: Timestamp } | null
+  approved: { price: number; suggested_price: number | null; note: string | null; by: string | null; at: Timestamp } | null
 }
 export type Pricing = { today: Day; currency: string; missing: Missing; room_types: string[]; rows: PriceRow[] }
 export type ApprovePriceInput = { date: Day; room_type: string; approved_price: number; note?: string }
@@ -60,7 +60,7 @@ export type Occupancy = { total_rooms: number | null; days: OccupancyDay[] }
 export type OccupancyInput = { date: Day; rooms_sold: number; average_rate?: number | null }
 
 export type RevenueDay = {
-  date: Day; kind: 'actual' | 'forecast' | 'none'; rooms: number | null; occupancy_pct: number | null
+  date: Day; kind: 'actual' | 'forecast' | 'none'; set_by_manager: boolean; rooms: number | null; occupancy_pct: number | null
   average_rate: number | null; revenue: number | null; forecast_before: number | null; forecast_made_on: Day | null
 }
 export type Revenue = {
@@ -97,7 +97,7 @@ export type StaffInput = {
 export type Staff = StaffInput & { staff_id: number; has_account: boolean }
 
 export type StaffingDay = {
-  date: Day; rooms: number | null
+  date: Day; rooms: number | null; source: 'forecast' | 'manager'
   departments: { department: string; recommended: number | null; approved: number | null; needed: number | null; reason: string | null }[]
   cost: number | null
 }
@@ -107,6 +107,10 @@ export type StaffingOverrideInput = { date: Day; department: string; approved_co
 export type Shift = {
   id: number; staff_id: number; staff_name: string; department: string; date: Day; shift_start: string; shift_end: string
   status: 'draft' | 'published'; source: 'legacy' | 'generated' | 'manual'
+  /** false: this person was switched off, so the shift needs somebody else. */
+  staff_active: boolean
+  /** Broken rules. Only in the schedule, not in the answer to a change. */
+  warnings?: string[]
 }
 export type Schedule = {
   start_date: Day; end_date: Day; missing: Missing; shifts: Shift[]
@@ -124,6 +128,8 @@ export type PublishResult = {
 }
 export type MyShift = {
   id: number; date: Day; shift_start: string; shift_end: string; department: string; published_at: Timestamp | null
+  /** When a manager changed it after it was published. */
+  changed_at: Timestamp | null
 }
 export type MyShifts = { linked: boolean; shifts: MyShift[] }
 
@@ -159,9 +165,9 @@ export type AuditFilter = {
 }
 
 export type SettingKey =
-  | 'total_rooms' | 'default_currency' | 'peak_demand_threshold' | 'low_demand_threshold' | 'weekend_days' | 'forecast_horizon_days'
+  | 'total_rooms' | 'default_currency' | 'peak_demand_threshold' | 'low_demand_threshold' | 'weekend_days'
 export type Setting = {
-  key: SettingKey; value: unknown; confirmed: boolean; label: string; help: string
+  key: SettingKey; value: unknown; /** Used until the value is confirmed. */ default: unknown; confirmed: boolean; label: string; help: string
   updated_by: string | null; updated_at: Timestamp | null
 }
 export type StaffingRule = {

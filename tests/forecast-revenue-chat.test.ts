@@ -1,33 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ChatConnection, strongParts } from '@/app/(app)/assistant/chat-connection'
-import { byDay, oneByOne, priceState, suggestionsAtApproval, type RowResult } from '@/app/(app)/forecast/prices'
+import { byDay, oneByOne, priceState, type RowResult } from '@/app/(app)/forecast/prices'
 import { forecastMiss, missingDays, presetRange, readRange } from '@/app/(app)/revenue/revenue'
 import { ApiError } from '@/lib/api/client'
-import type { AuditEntry, PriceRow, RevenueDay } from '@/lib/api/types'
+import type { PriceRow, RevenueDay } from '@/lib/api/types'
 
 const row = (changes: Partial<PriceRow> = {}): PriceRow => ({
   date: '2027-01-20', weekday: 'Wednesday', occupancy_pct: 60, demand: 'medium', room_type: 'Standard', suggested_price: 100, reasons: [], steps: [],
   base_rate: 100, approved: null, ...changes,
 })
-const approved = (price: number) => ({ price, note: null, by: 'a@b.c', at: '2026-12-26T10:00:00Z' })
+const approved = (price: number, suggested_price: number | null) => ({ price, suggested_price, note: null, by: 'a@b.c', at: '2026-12-26T10:00:00Z' })
 
 describe('prices', () => {
-  it('reads the suggestion of the newest approval from the log', () => {
-    const entry = (details: AuditEntry['details']): AuditEntry => ({ id: 1, at: '', actor: '', actor_role: null, action: '', details })
-    const found = suggestionsAtApproval([
-      entry({ date: '2027-01-20', name: 'Standard', changed: { note: { from: null, to: 'x' } } }),
-      entry({ date: '2027-01-20', name: 'Standard', changed: { suggested_price: { from: 90, to: 95 } } }),
-      entry({ date: '2027-01-20', name: 'Standard', values: { suggested_price: 90 } }),
-      entry({ date: '2027-01-21', name: 'Standard', values: { suggested_price: null } }),
-    ])
-    expect([...found]).toEqual([['2027-01-20 Standard', 95]])
-  })
   it('warns only when the suggestion changed after the approval', () => {
-    expect(priceState(row(), undefined).kind).toBe('waiting')
-    expect(priceState(row({ approved: approved(100) }), 80).kind).toBe('approved')
-    expect(priceState(row({ approved: approved(120) }), 100).kind).toBe('own')
-    expect(priceState(row({ approved: approved(80) }), 80)).toEqual({ kind: 'check', before: 80 })
-    expect(priceState(row({ approved: approved(80) }), undefined)).toEqual({ kind: 'check', before: null })
+    expect(priceState(row()).kind).toBe('waiting')
+    expect(priceState(row({ approved: approved(100, 80) })).kind).toBe('approved')
+    expect(priceState(row({ approved: approved(120, 100) })).kind).toBe('own')
+    expect(priceState(row({ approved: approved(80, 80) }))).toEqual({ kind: 'check', before: 80 })
+    expect(priceState(row({ approved: approved(80, null) }))).toEqual({ kind: 'check', before: null })
   })
   it('groups by day', () => expect(byDay([row(), row({ room_type: 'Suite' }), row({ date: '2027-01-21' })]).map((day) => day.rows.length)).toEqual([2, 1]))
   it('keeps going after a refused row and stops when the server is down', async () => {
@@ -41,7 +31,7 @@ describe('prices', () => {
 
 describe('revenue', () => {
   const day = (changes: Partial<RevenueDay>): RevenueDay => ({
-    date: '2026-12-24', kind: 'actual', rooms: 54, occupancy_pct: 45, average_rate: 1, revenue: 54, forecast_before: 68, forecast_made_on: '2026-12-23', ...changes,
+    date: '2026-12-24', kind: 'actual', set_by_manager: false, rooms: 54, occupancy_pct: 45, average_rate: 1, revenue: 54, forecast_before: 68, forecast_made_on: '2026-12-23', ...changes,
   })
   it('uses the same 7 days as Today', () => {
     expect(presetRange('last7', '2026-12-26')).toEqual({ start_date: '2026-12-19', end_date: '2026-12-25' })

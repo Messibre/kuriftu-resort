@@ -49,7 +49,7 @@ export function ShiftForm({ data, start, warnings, onUnsure, onClose, onDelete, 
   const [to, setTo] = useState(shift?.shift_end ?? '16:00')
   const [department, setDepartment] = useState(start.department ?? first?.department ?? '')
   const [problems, setProblems] = useState<Record<string, string | undefined>>({})
-  const errors: Record<string, string | undefined> = { ...fieldErrors(error), ...problems }
+  const errors: Record<string, string | undefined> = fieldErrors(error, problems)
 
   const person = data.staff.find((item) => String(item.staff_id) === staffId)
   const template = SHIFT_NAMES.find((name) => name === time)
@@ -99,7 +99,7 @@ export function ShiftForm({ data, start, warnings, onUnsure, onClose, onDelete, 
           </Notice>
         )}
         {warnings && warnings.length > 0 && (
-          <Notice tone="warn" title="When this was saved, it broke a rule">{warnings.join(' ')}</Notice>
+          <Notice tone="warn" title="This shift breaks a rule">{warnings.join(' ')}</Notice>
         )}
         <Field label="Person" error={errors.staff_id}>
           <Select
