@@ -121,11 +121,11 @@ function PriceList({ data, days, onOpenDay }: { data: Pricing; days: number; onO
         })}
       </ul>
       {picked.length > 0 && (
-        <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink bg-sheet px-4 py-3 md:mx-0 lg:bottom-0">
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink bg-sheet px-4 py-3 md:mx-0 lg:bottom-0">
           <p role="status">{count(picked.length, 'price')} chosen</p>
           <div className="flex gap-3">
             <Button variant="quiet" onClick={() => setChosen(new Set())}>Clear</Button>
-            <Button variant="primary" onClick={() => setApproving(picked)}>Approve {count(picked.length, 'price')}</Button>
+            <Button variant="primary" onClick={() => setApproving(picked)}>Approve {picked.length}</Button>
           </div>
         </div>
       )}
