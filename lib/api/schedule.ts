@@ -9,12 +9,12 @@ export const useSchedule = (range: DateRange) => useRead<Schedule>('schedule', '
 export const useStaffing = (range: DateRange) => useRead<Staffing>('staffing', '/staffing', range)
 export const useMyShifts = (range: DateRange) => useRead<MyShifts>('my-shifts', '/my/shifts', range)
 
-export const useGenerateSchedule = () => useChange((range: DateRange) => api.post<GenerateResult>('/schedule/generate', range), ['schedule'])
+export const useGenerateSchedule = () => useChange((range: DateRange) => api.post<GenerateResult>('/schedule/generate', range), ['schedule', 'revenue'])
 export const usePublishSchedule = () =>
   useChange((range: DateRange) => api.post<PublishResult>('/schedule/publish', range), ['schedule', 'my-shifts', 'notifications'])
-export const useAddShift = () => useChange((input: ShiftInput) => api.post<ShiftResult>('/schedule/shifts', input), ['schedule', 'my-shifts'])
+export const useAddShift = () => useChange((input: ShiftInput) => api.post<ShiftResult>('/schedule/shifts', input), ['schedule', 'my-shifts', 'revenue'])
 export const useUpdateShift = () =>
-  useChange(({ id, ...input }: Partial<ShiftInput> & { id: number }) => api.put<ShiftResult>(`/schedule/shifts/${id}`, input), ['schedule', 'my-shifts'])
-export const useDeleteShift = () => useChange((id: number) => api.delete<unknown>(`/schedule/shifts/${id}`), ['schedule', 'my-shifts'])
+  useChange(({ id, ...input }: Partial<ShiftInput> & { id: number }) => api.put<ShiftResult>(`/schedule/shifts/${id}`, input), ['schedule', 'my-shifts', 'revenue'])
+export const useDeleteShift = () => useChange((id: number) => api.delete<unknown>(`/schedule/shifts/${id}`), ['schedule', 'my-shifts', 'revenue'])
 export const useSetStaffCount = () =>
   useChange((input: StaffingOverrideInput) => api.post<Ok>('/staffing/override', input), ['staffing', 'schedule', 'revenue'])
