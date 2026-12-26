@@ -21,7 +21,7 @@ export function SegmentedControl<Value extends string>({ label, options, value, 
           <label
             key={option.value}
             className={cx(
-              'flex min-h-11 cursor-pointer items-center px-4 font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lake',
+              'flex min-h-11 cursor-pointer items-center px-3 font-semibold sm:px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-lake',
               option.value === value ? 'bg-ink text-white' : 'hover:bg-sand',
             )}
           >
