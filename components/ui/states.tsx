@@ -78,7 +78,8 @@ export function OfflineBanner() {
 }
 
 type QueryViewProps<T> = {
-  query: UseQueryResult<T>
+  /** A normal request, or one that loads page after page. */
+  query: Pick<UseQueryResult<T>, 'data' | 'error' | 'isError' | 'isFetching' | 'isPlaceholderData' | 'dataUpdatedAt'> & { refetch: () => unknown }
   children: (data: T) => ReactNode
   loading?: ReactNode
 }

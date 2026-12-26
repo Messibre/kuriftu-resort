@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorName, auditSentence } from '@/lib/audit-text'
+import { actorName, auditDetails, auditSentence, auditValue } from '@/lib/audit-text'
 import { readableDays } from '@/lib/dates'
 import { niceTicks, runs } from '@/lib/chart'
 import { departmentName, money, number, percent, readNumber, rooms, share } from '@/lib/format'
@@ -59,6 +59,12 @@ describe('audit sentences', () => {
     ['daily_occupancy.insert', { date: '2026-12-25', values: { rooms_sold: 48 } }, 'entered 48 real rooms for 25 Dec'],
     ['resort_settings.update', { id: 'total_rooms', changed: { setting_value: { from: '60', to: '72' } } }, 'changed the setting “number of rooms” from 60 to 72'],
     ['events.delete', { date: '2026-12-29', values: { event_name: 'Wedding' } }, 'deleted the event “Wedding” for 29 Dec'],
+    ['resort_settings.insert', { id: 'peak_demand_threshold', values: { setting_value: 85 } }, 'set the busy day limit to 85'],
+    ['resort_settings.update', { id: 'total_rooms', changed: { setting_value: { from: 60, to: 72 }, confirmed_at: { from: null, to: '2026-12-26T09:00:00Z' } } }, 'changed the setting “number of rooms” from 60 to 72'],
+    ['resort_settings.update', { id: 'total_rooms', changed: { confirmed_at: { from: null, to: '2026-12-26T09:00:00Z' } } }, 'confirmed the setting “number of rooms”'],
+    ['staffing_rules.update', { name: 'f_and_b', changed: { rate_confirmed_at: { from: null, to: '2026-12-26T09:00:00Z' } } }, 'confirmed the hourly pay for Food and drinks'],
+    ['promotions.update', { name: 'Weekday rest', changed: { is_active: { from: true, to: false } } }, 'switched off the promotion “Weekday rest”'],
+    ['export.downloaded', { name: 'feedback', start_date: '2026-12-01', end_date: '2026-12-26' }, 'downloaded the feedback file for 1 Dec to 26 Dec 2026'],
     ['something.new_thing', {}, 'something: new thing'],
   ])('%s', (action, details, expected) => expect(auditSentence({ action, details })).toBe(expected))
 
@@ -66,6 +72,22 @@ describe('audit sentences', () => {
     for (const details of [null, 'text', [], { changed: null, values: 3 }]) {
       expect(typeof auditSentence({ action: 'events.update', details: details as never })).toBe('string')
     }
+  })
+})
+
+describe('audit details', () => {
+  it('shows before and after without technical fields', () => {
+    const details = { changed: { discount_percent: { from: 10, to: null }, confirmed_at: { from: null, to: 'x' } } }
+    expect(auditDetails({ details })).toEqual([{ field: 'discount_percent', from: 10, to: null }])
+  })
+  it('shows what a new or deleted thing had, without the empty parts', () => {
+    expect(auditDetails({ details: { values: { id: 1, title: 'Rest', description: null } } })).toEqual([{ field: 'title', to: 'Rest' }])
+    expect(auditDetails({ details: null as never })).toEqual([])
+  })
+  it('writes values in words', () => {
+    expect(auditValue({ days_off: ['sun'] })).toBe('days off: sun')
+    expect(auditValue('f_and_b', 'department')).toBe('Food and drinks')
+    expect(auditValue('2026-12-26T09:00:00+00:00')).toBe('26 Dec 2026, 12:00')
   })
 })
 
