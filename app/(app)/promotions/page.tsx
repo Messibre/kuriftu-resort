@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { PageHeader } from '@/components/ui/page'
 import { requireRole } from '@/lib/server/session'
+import { PromotionsView } from './promotions-view'
 
 export const metadata: Metadata = { title: 'Promotions' }
 
 export default async function PromotionsPage() {
-  await requireRole('owner', 'manager')
-  return <PageHeader title="Promotions" />
+  const me = await requireRole('owner', 'manager')
+  return <PromotionsView today={me.today} />
 }
