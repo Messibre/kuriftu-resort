@@ -21,12 +21,9 @@ type Row = {
   show: (settings: Setting[]) => string
   /** What the number does, in one sentence. */
   effect: string
-  /** What happens before the owner confirmed it. */
-  until: string
   warning?: string
 }
 
-const STANDARD = 'Until you save it, the standard value is used. It may be another one.'
 const daysOf = (settings: Setting[]) => {
   const value = settings.find((item) => item.key === 'weekend_days')?.value
   return Array.isArray(value) ? value.map(String) : []
@@ -43,28 +40,24 @@ const ROWS: Row[] = [
     keys: ['total_rooms'],
     show: (settings) => { const rooms = numberOf(settings, 'total_rooms'); return rooms === null ? 'Not set' : count(rooms, 'room') },
     effect: 'Used to work out how full the resort is, which days are busy, and the suggested prices. No forecast can be higher.',
-    until: 'It is not used anywhere until you check and save it.',
   },
   {
     title: 'Busy and quiet days',
     keys: ['peak_demand_threshold', 'low_demand_threshold'],
     show: (settings) => `Busy from ${limit(settings, 'peak_demand_threshold')}, quiet below ${limit(settings, 'low_demand_threshold')}`,
     effect: 'Decides which days are called busy, normal or quiet, and which part of the price rules is used.',
-    until: STANDARD,
   },
   {
     title: 'Weekend days',
     keys: ['weekend_days'],
     show: (settings) => daysOf(settings).join(', ') || 'None',
     effect: 'The weekend part of the price rules is used on these days.',
-    until: STANDARD,
   },
   {
     title: 'Currency',
     keys: ['default_currency'],
     show: (settings) => String(settings.find((item) => item.key === 'default_currency')?.value ?? 'Not set'),
     effect: 'Written next to every price, rate and pay.',
-    until: STANDARD,
     warning: 'This changes only the name of the currency. Prices, rates and pay keep the same numbers. Nothing is converted.',
   },
 ]
@@ -91,6 +84,7 @@ export function ResortSettings() {
 function SettingRow({ row, settings, onEdit }: { row: Row; settings: Setting[]; onEdit: () => void }) {
   const own = settings.filter((item) => row.keys.includes(item.key))
   const confirmed = own.every((item) => item.confirmed)
+  const standard = row.show(settings.map((item) => ({ ...item, value: item.default })))
   const missing = own.some((item) => item.value === null)
   const saved = own.map((item) => item.updated_at).filter((at) => at !== null).sort().at(-1)
   const by = own.find((item) => item.updated_at === saved)?.updated_by
@@ -102,7 +96,7 @@ function SettingRow({ row, settings, onEdit }: { row: Row; settings: Setting[]; 
         {!confirmed && (
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small">
             <StatusText status="warn">{missing ? 'Not set yet' : 'Not confirmed yet'}</StatusText>
-            <span>{missing ? 'Type it to see occupancy, busy days and prices.' : row.until}</span>
+            <span>{missing ? 'Type it to see occupancy, busy days and prices.' : own.some((item) => item.default === null) ? 'It is not used anywhere until you check and save it.' : `Until you save it, the app uses the standard value: ${standard}.`}</span>
           </p>
         )}
         <p className="mt-1 max-w-prose text-small">{row.effect}</p>
